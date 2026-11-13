@@ -59,7 +59,7 @@
     return h + '</section>';
   }
   function tocHTML(cur){
-    return '<a href="#intro" class="toc-i' + (cur === 'intro' ? ' cur' : '') + '"' + (cur === 'intro' ? ' aria-current="page"' : '') + '><span class="tn">i</span><span class="tt">Giới thiệu</span><span class="tc"></span></a>' + CH.map(function(ch){ var t = chParts(ch).length, d = chDone(ch); return '<a href="#ch' + ch.no + '" class="toc-i' + (cur === 'ch' + ch.no ? ' cur' : '') + '"' + (cur === 'ch' + ch.no ? ' aria-current="page"' : '') + '><span class="tn">' + ch.no + '</span><span class="tt">' + ch.title + '</span><span class="tp"><i style="width:' + Math.round(100 * d / t) + '%"></i></span><span class="tc">' + d + '/' + t + '</span></a>'; }).join('') + '<a href="#formulae" class="toc-i' + (cur === 'formulae' ? ' cur' : '') + '"><span class="tn">ƒ</span><span class="tt">Formulae</span><span class="tc"></span></a>';
+    return '<a href="#intro" class="toc-i' + (cur === 'intro' ? ' cur' : '') + '"' + (cur === 'intro' ? ' aria-current="page"' : '') + '><span class="tn">i</span><span class="tt">Giới thiệu</span><span class="tc"></span></a>' + CH.map(function(ch){ var t = chParts(ch).length, d = chDone(ch); return '<a href="#ch' + ch.no + '" class="toc-i' + (cur === 'ch' + ch.no ? ' cur' : '') + '"' + (cur === 'ch' + ch.no ? ' aria-current="page"' : '') + '><span class="tn">' + ch.no + '</span><span class="tt">' + ch.title + '</span><span class="tp"><i style="width:' + Math.round(100 * d / t) + '%"></i></span><span class="tc">' + d + '/' + t + '</span></a>'; }).join('') + '<a href="#exams" class="toc-i' + (EXAMUI.isRoute(cur) ? ' cur' : '') + '"' + (EXAMUI.isRoute(cur) ? ' aria-current="page"' : '') + '><span class="tn">✎</span><span class="tt">Bài kiểm tra</span><span class="tc">30 đề</span></a><a href="#formulae" class="toc-i' + (cur === 'formulae' ? ' cur' : '') + '"><span class="tn">ƒ</span><span class="tt">Formulae</span><span class="tc"></span></a>';
   }
   function updateTotals(){
     var tot = 0, done = 0; CH.forEach(function(ch){ tot += chParts(ch).length; done += chDone(ch); });
@@ -70,17 +70,19 @@
   var current = 'intro';
   function render(){
     var h = (location.hash || '').replace('#', '');
-    if (!/^ch(\d+)$|^formulae$|^intro$/.test(h) || (h.indexOf('ch') === 0 && !CH[+h.slice(2) - 1])) h = 'intro';
+    EXAMUI.leave();
+    if (!(/^ch(\d+)$|^formulae$|^intro$/.test(h) || EXAMUI.isRoute(h)) || (/^ch\d/.test(h) && !CH[+h.slice(2) - 1])) h = 'intro';
     current = h;
     var main = $('#main');
-    if (h === 'formulae'){ main.innerHTML = FORMULAE; }
+    if (EXAMUI.isRoute(h)){ EXAMUI.render(h); }
+    else if (h === 'formulae'){ main.innerHTML = FORMULAE; }
     else if (h === 'intro'){ main.innerHTML = INTRO; }
     else {
       var ch = CH[+h.slice(2) - 1];
       var html = '<header class="chhead"><p class="eyebrow">Chapter ' + ch.no + ' · workbook MATH1179</p><h2>' + ch.title + '</h2><p class="vi">' + ch.vi + '</p>' + (ch.intro ? '<p class="intro">' + ch.intro + '</p>' : '') + '</header>';
       html += ch.qs.map(function(q){ return qHTML(ch, q); }).join('');
       var prev = CH[ch.no - 2], next = CH[ch.no];
-      html += '<nav class="pager">' + (prev ? '<a class="btn" href="#ch' + prev.no + '">← ' + prev.no + '. ' + prev.title + '</a>' : '<a class="btn" href="#intro">← Giới thiệu</a>') + (next ? '<a class="btn primary" href="#ch' + next.no + '">' + next.no + '. ' + next.title + ' →</a>' : '<a class="btn" href="#formulae">Formulae →</a>') + '</nav>';
+      html += '<nav class="pager">' + (prev ? '<a class="btn" href="#ch' + prev.no + '">← ' + prev.no + '. ' + prev.title + '</a>' : '<a class="btn" href="#intro">← Giới thiệu</a>') + (next ? '<a class="btn primary" href="#ch' + next.no + '">' + next.no + '. ' + next.title + ' →</a>' : '<a class="btn primary" href="#exams">Làm bài kiểm tra →</a>') + '</nav>';
       main.innerHTML = html;
       ch.qs.forEach(function(q){ restoreMarks(q); });
     }
@@ -132,7 +134,7 @@
 
   /* ---------- events ---------- */
   var lastField = null;
-  document.addEventListener('focusin', function(e){ if (e.target.matches('input.ans, input.cell, textarea.ans')) lastField = e.target; });
+  document.addEventListener('focusin', function(e){ if (e.target.matches('input.ans, input.cell, textarea.ans, input.xans')) lastField = e.target; });
   document.addEventListener('input', function(e){
     var t = e.target;
     if (t.matches('.ans, .cell')){ state.a[t.id] = t.value; var part = t.closest('.part'); if (part && state.st[part.dataset.pid] && PARTS[part.dataset.pid].t !== 'open'){ delete state.st[part.dataset.pid]; showMark(PARTS[part.dataset.pid], null); if (t.matches('.cell')) t.classList.remove('is-ok', 'is-bad'); scoreLine(qOf(part.dataset.pid)); updateTotals(); } save(); }

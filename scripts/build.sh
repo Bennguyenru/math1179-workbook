@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 SRC=src
-JS="$SRC/engine.js $SRC/svg.js $SRC/data0.js $SRC/data1.js $SRC/data2.js $SRC/data3.js $SRC/formulae.js"
+JS="$SRC/engine.js $SRC/svg.js $SRC/data0.js $SRC/data1.js $SRC/data2.js $SRC/data3.js $SRC/formulae.js $SRC/exam.js"
 mkdir -p dist
 cat $JS > dist/bundle.js
 {
@@ -17,7 +17,7 @@ cat $JS > dist/bundle.js
   echo '</head><body>'
   sed -n '/<\/style>/,$p' $SRC/head.html | sed '1d'
   echo '<script>'
-  cat $JS $SRC/ui.js
+  cat $JS $SRC/exam-ui.js $SRC/ui.js
   echo '</script>'
   echo '</body></html>'
 } > index.html

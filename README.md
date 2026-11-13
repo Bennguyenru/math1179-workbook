@@ -31,6 +31,19 @@ Thanh **Ký hiệu** ở cuối trang chèn nhanh ∪ ∩ ∅ ∈ ¬ ∧ → π 
 
 Muốn dùng không cần mạng, tải file `index.html` về và mở bằng trình duyệt là chạy (chỉ phông chữ cần mạng, thiếu mạng sẽ dùng phông hệ thống).
 
+## Bài kiểm tra thử (30 đề)
+
+Mục **Bài kiểm tra** trên trang có 30 đề làm bài có tính giờ, kiến thức tương đương workbook:
+
+| Loại đề | Số đề | Phạm vi | Phân bổ 20 câu |
+|---|---|---|---|
+| Giữa kỳ | 15 | Chương 1 đến 6 | Sets 4, Numbers 4, Algebra 3, Logic 4, Functions 2, Trigonometry 3 |
+| Cuối kỳ | 15 | Cả 12 chương | 1 đến 2 câu mỗi chương |
+
+Mỗi đề 20 câu, 45 phút, mỗi câu 0.50 điểm (tổng 10 điểm). Bố cục làm bài theo kiểu quiz quen thuộc trên các hệ thống học trực tuyến: khung thông tin bên trái mỗi câu, nút đánh dấu câu, bảng điều hướng với đồng hồ đếm ngược, trang tóm tắt trước khi nộp và trang xem lại có điểm, kết quả theo chương, đáp án đúng cùng lời giải từng câu. Hết giờ bài tự nộp. Đồng hồ vẫn chạy khi bạn rời trang, và các lần làm được lưu trong trình duyệt để so điểm cao nhất.
+
+Câu hỏi được sinh từ các dạng bài của workbook với số liệu khác nhau, theo một seed cố định cho từng đề, nên đề nào cũng giống nhau với mọi người và mọi lần mở. Đáp án được tính bằng code chứ không gõ tay; `tests/exams.test.js` kiểm tra đủ 600 câu: đáp án chuẩn phải được chấm đúng, đáp án sai phải bị chấm sai, không có câu trùng và mỗi đề đúng phân bổ chương.
+
 ## Lưu ý quan trọng
 
 Đây **không phải tài liệu chính thức** của University of Greenwich và không thay thế workbook, bài giảng trên Moodle hay hướng dẫn của giảng viên. Đáp án và lời giải do người biên soạn tự làm và đã được kiểm tra bằng máy, nhưng vẫn có thể còn sai sót. Nếu bạn thấy chỗ nào chưa đúng, hãy mở một [Issue](../../issues). Hãy dùng trang để tự luyện, không dùng để chép đáp án nộp bài.
@@ -49,16 +62,18 @@ Trang là một file HTML tự chứa, không cần thư viện ngoài. Mã ngu�
 | `src/data0.js` | Hàm dựng các loại câu hỏi |
 | `src/data1.js` ... `data3.js` | Nội dung 12 chương: đề, gợi ý, đáp án, lời giải |
 | `src/formulae.js` | Trang công thức và trang giới thiệu |
+| `src/exam.js` | Bộ sinh 30 đề kiểm tra (seed cố định) và đáp án |
+| `src/exam-ui.js` | Trang làm bài: đồng hồ, điều hướng, nộp bài, xem lại |
 | `src/ui.js` | Hiển thị, chấm điểm, lưu tiến độ |
 
 Build và kiểm thử (cần Node.js 18 trở lên):
 
 ```bash
 npm run build   # ghép src/ thành index.html
-npm test        # build rồi chạy hai bộ kiểm thử
+npm test        # build rồi chạy ba bộ kiểm thử
 ```
 
-`tests/answers.test.js` đưa đáp án chuẩn của toàn bộ 490 ý qua bộ chấm để chắc chắn không có ý nào bị chấm sai. `tests/inputs.test.js` thử các cách nhập thực tế của sinh viên, gồm cả những cách nhập phải bị từ chối (ví dụ viết `0.6` khi đề yêu cầu phân số).
+`tests/answers.test.js` đưa đáp án chuẩn của toàn bộ 490 ý workbook qua bộ chấm để chắc chắn không có ý nào bị chấm sai. `tests/inputs.test.js` thử các cách nhập thực tế của sinh viên, gồm cả những cách nhập phải bị từ chối (ví dụ viết `0.6` khi đề yêu cầu phân số).
 
 Để sửa nội dung một câu, mở file `src/dataN.js` của chương đó, sửa rồi chạy `npm test`.
 
