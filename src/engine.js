@@ -242,6 +242,16 @@ function checkPart(part, input){
         return {ok:true};
       }
       case 'tf': case 'choice': return {ok: String(raw) === String(part.a)};
+      case 'multi': {
+        var gm = String(raw).split(',').filter(function(x){ return x.trim() !== ''; }).map(Number).sort(function(x, y){ return x - y; });
+        var em = part.a.slice().sort(function(x, y){ return x - y; });
+        return {ok: gm.length === em.length && gm.every(function(x, i){ return x === em[i]; })};
+      }
+      case 'match': {
+        var gs = String(raw).split(','), c = 0;
+        part.a.forEach(function(x, i){ if (String(x) === (gs[i] || '').trim()) c++; });
+        return {ok: c === part.a.length, frac: c / part.a.length, msg: c > 0 && c < part.a.length ? 'Đúng ' + c + '/' + part.a.length + ' cặp.' : null};
+      }
       case 'fn': return part.f(raw);
       case 'grid': return {ok:null};
     }

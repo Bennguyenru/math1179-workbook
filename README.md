@@ -33,16 +33,18 @@ Muốn dùng không cần mạng, tải file `index.html` về và mở bằng t
 
 ## Bài kiểm tra thử (30 đề)
 
-Mục **Bài kiểm tra** trên trang có 30 đề làm bài có tính giờ, kiến thức tương đương workbook:
+Theo module handbook 2026-27, MATH1179 có hai bài đánh giá, cả hai làm online trên Moodle và chấm điểm tự động; qua môn khi tổng điểm từ 40 trở lên. Mục **Bài kiểm tra** trên trang mô phỏng hai bài này:
 
-| Loại đề | Số đề | Phạm vi | Phân bổ 20 câu |
-|---|---|---|---|
-| Giữa kỳ | 15 | Chương 1 đến 6 | Sets 4, Numbers 4, Algebra 3, Logic 4, Functions 2, Trigonometry 3 |
-| Cuối kỳ | 15 | Cả 12 chương | 1 đến 2 câu mỗi chương |
+| Bài | Trọng số | Đề thử | Phạm vi | Thời gian |
+|---|---|---|---|---|
+| Coursework 1 | 40% | 15 đề × 15 câu | Sets, Numbers, Algebra, Logic, Functions (theo mô tả chính thức trên Moodle) | 2 giờ |
+| Coursework 2 | 60% | 15 đề × 15 câu | Trigonometry, Pattern Matching, Vectors and Matrices, Graph Theory, Algorithms, Data and Statistics, Probability (**dự đoán**, trường chưa công bố mô tả) | 2 giờ |
 
-Mỗi đề 20 câu, 45 phút, mỗi câu 0.50 điểm (tổng 10 điểm). Bố cục làm bài theo kiểu quiz quen thuộc trên các hệ thống học trực tuyến: khung thông tin bên trái mỗi câu, nút đánh dấu câu, bảng điều hướng với đồng hồ đếm ngược, trang tóm tắt trước khi nộp và trang xem lại có điểm, kết quả theo chương, đáp án đúng cùng lời giải từng câu. Hết giờ bài tự nộp. Đồng hồ vẫn chạy khi bạn rời trang, và các lần làm được lưu trong trình duyệt để so điểm cao nhất.
+Dạng câu bám theo mini quiz của module trên Moodle: chọn một đáp án, chọn tất cả đáp án đúng, điền một số, và ghép cặp (câu ghép cặp được tính điểm từng phần). Mỗi đề có 4 câu ghép cặp và 3 câu chọn nhiều; phần còn lại là chọn một hoặc điền số. Phương án nhiễu được dựng từ lỗi sai thường gặp, ví dụ quên trừ phần giao khi đếm hợp, nhầm tổ hợp với chỉnh hợp, hay nhầm nghiệm thứ hai của phương trình lượng giác.
 
-Câu hỏi được sinh từ các dạng bài của workbook với số liệu khác nhau, theo một seed cố định cho từng đề, nên đề nào cũng giống nhau với mọi người và mọi lần mở. Đáp án được tính bằng code chứ không gõ tay; `tests/exams.test.js` kiểm tra đủ 600 câu: đáp án chuẩn phải được chấm đúng, đáp án sai phải bị chấm sai, không có câu trùng và mỗi đề đúng phân bổ chương.
+Trang làm bài theo bố cục quiz quen thuộc: mỗi trang một câu, khung thông tin và nút đánh dấu câu, bảng điều hướng với đồng hồ đếm ngược, trang tóm tắt trước khi nộp, và trang xem lại có điểm quy về thang 100, kết quả theo chương, đáp án đúng cùng lời giải. Hết giờ bài tự nộp; các lần làm được lưu trong trình duyệt để so điểm cao nhất.
+
+Mỗi đề được sinh từ một seed cố định nên ai mở cũng thấy cùng bộ câu hỏi. Đáp án được tính bằng code. `tests/exams.test.js` kiểm tra đủ 450 câu: đáp án chuẩn phải được chấm đúng, đáp án sai phải bị chấm sai, không có phương án trùng, và mỗi đề đúng phân bổ chương cùng số câu từng dạng.
 
 ## Lưu ý quan trọng
 
@@ -62,7 +64,7 @@ Trang là một file HTML tự chứa, không cần thư viện ngoài. Mã ngu�
 | `src/data0.js` | Hàm dựng các loại câu hỏi |
 | `src/data1.js` ... `data3.js` | Nội dung 12 chương: đề, gợi ý, đáp án, lời giải |
 | `src/formulae.js` | Trang công thức và trang giới thiệu |
-| `src/exam.js` | Bộ sinh 30 đề kiểm tra (seed cố định) và đáp án |
+| `src/exam.js` | Bộ sinh 30 đề Coursework thử (seed cố định), đáp án và phương án nhiễu |
 | `src/exam-ui.js` | Trang làm bài: đồng hồ, điều hướng, nộp bài, xem lại |
 | `src/ui.js` | Hiển thị, chấm điểm, lưu tiến độ |
 
