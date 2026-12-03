@@ -1172,7 +1172,7 @@ var INTRO = '<header class="chhead"><p class="eyebrow">Tài liệu ôn tập · 
 '<p>Trang gồm 12 chương bám sát workbook gốc (Sets, Numbers, Algebra, Logic, Functions, Trigonometry, Pattern Matching, Vectors and Matrices, Graph Theory, Algorithms, Statistics, Probability) cùng một trang công thức tra cứu. Đề bài giữ nguyên tiếng Anh như workbook; gợi ý và lời giải viết bằng tiếng Việt.</p>' +
 '<div class="note"><b>Lưu ý.</b> Đây không phải tài liệu chính thức của trường và không thay thế workbook, bài giảng trên Moodle hay hướng dẫn của giảng viên. Đáp án và lời giải do người biên soạn tự làm nên có thể còn sai sót. Hãy dùng trang để tự luyện, không dùng để nộp bài hay chép đáp án.</div>' +
 '<h3>Cách học hiệu quả</h3><ol class="steps"><li>Chọn một chương ở cột bên trái, nên đi theo thứ tự tuần học trên lớp.</li><li>Tự làm từng câu trước khi mở gợi ý. Nhấn Enter hoặc bấm Kiểm tra để chấm cả câu.</li><li>Ý nào sai sẽ hiện lý do (sai định dạng, thiếu nghiệm, sai kích thước ma trận...). Sửa lại rồi kiểm tra tiếp.</li><li>Với câu vẽ hình hoặc trả lời bằng lời, mở đáp án mẫu rồi tự chấm bằng nút "Mình làm đúng".</li></ol>' +
-'<h3>Bài kiểm tra thử</h3><p>Theo module handbook, MATH1179 có hai bài đánh giá làm online trên Moodle: Coursework 1 (40%, 15 câu, 2 giờ, Sets, Numbers, Algebra, Logic, Functions) và Coursework 2 (60%). Mục <b>Bài kiểm tra</b> có 15 đề thử cho mỗi bài, dùng đúng các dạng câu của mini quiz trên Moodle: chọn một đáp án, chọn tất cả đáp án đúng, điền số và ghép cặp. Phạm vi đề Coursework 2 là dự đoán vì trường chưa công bố mô tả.</p><div class="xgo"><a class="btn primary" href="#exams">Mở danh sách 30 đề</a></div>' +
+'<h3>Bài kiểm tra thử</h3><p>MATH1179 có hai bài đánh giá làm online trên Moodle: Coursework 1 (40%, 15 câu, 2 giờ, Sets, Numbers, Algebra, Logic, Functions) và Coursework 2 (60%, 25 câu trong 1 giờ, chỉ làm 1 lần). Mục <b>Bài kiểm tra</b> có 20 đề cuối kỳ thử, mỗi đề 25 câu phủ cả 12 chương và khó hơn bộ đề Coursework 1 khoảng 20%, cùng 15 đề Coursework 1 để ôn lại phần đầu. Dạng câu giống quiz trên Moodle: chọn một đáp án, chọn tất cả đáp án đúng, điền số và ghép cặp.</p><div class="xgo"><a class="btn primary" href="#exams">Mở danh sách đề thi thử</a></div>' +
 '<h3>Cách nhập đáp án</h3><div class="scroll"><table class="ft"><tr><td>Phân số, hỗn số</td><td>6/7 · 2 6/7</td></tr><tr><td>Lũy thừa của 10</td><td>4.62×10^16 · 4.62e16</td></tr><tr><td>Có π, căn</td><td>7π/6 · 7pi/6 · −1/√3</td></tr><tr><td>Tập hợp</td><td>{1, 3, 5} · ∅</td></tr><tr><td>Logic</td><td>¬p ∧ q · ~p &amp; q · p -&gt; q</td></tr><tr><td>Công thức</td><td>0.2(S − 6000)</td></tr><tr><td>Ma trận (theo hàng)</td><td>1 2; 3 4</td></tr><tr><td>Phép tính không làm được</td><td>impossible</td></tr><tr><td>Cạnh, walk trong đồ thị</td><td>ab, bc, ce · a, f, e</td></tr></table></div>' +
 '<p class="muted">Thanh <b>Ký hiệu</b> ở cuối trang chèn nhanh ∪ ∩ ∅ ∈ ¬ ∧ → π √ vào ô đang gõ. Tiến độ lưu ngay trong trình duyệt của bạn, không gửi đi đâu; mở bằng máy hoặc trình duyệt khác sẽ bắt đầu lại.</p>' +
 '<p class="muted">Đề bài thuộc bản quyền của University of Greenwich và được dùng ở đây cho mục đích ôn tập, phi thương mại.</p>' +
@@ -1180,7 +1180,9 @@ var INTRO = '<header class="chhead"><p class="eyebrow">Tài liệu ôn tập · 
 '</div>';
 /* ===== Practice papers modelled on the real MATH1179 assessments =====
    Coursework 1 (40%): 15 questions, 2 hours, Sets, Numbers, Algebra, Logic, Functions (as stated on the module Moodle page).
-   Coursework 2 (60%): no brief published yet; these papers cover the remaining topics and are a prediction.
+   Coursework 2 (60%, final): 25 questions in 1 hour, one attempt, open book (as stated on Moodle). These papers cover all
+   12 chapters and are made harder than the Coursework 1 papers: most questions come from multi-step generators,
+   multiple choice has 5 options and more answers must be typed.
    Question formats follow the module's Moodle quizzes: multiple choice, select all that apply, numeric answer, matching.
    Every paper is generated from a fixed seed, so paper "cw1-3" is identical for every student and every visit. */
 var EXAM = (function(){
@@ -1225,16 +1227,17 @@ var EXAM = (function(){
 
   /* ---------- question builders ---------- */
   // o: {fig, wrongs (distractor strings in the same format as the answer), keep (stay numeric entry), mc (pretty correct option), html}
+  var OPTN = 4; // options per multiple-choice question; 5 on the final papers
   function Q(p, part, sol, o){ o = o || {}; return {p:p, part:part, sol:sol, fig:o.fig || '', wrongs:o.wrongs || [], keep:!!o.keep, mc:o.mc, html:!!o.html}; }
   function mc(r, correct, wrongs, html){
-    var opts = [correct]; wrongs.forEach(function(w){ if (opts.indexOf(w) < 0 && opts.length < 4) opts.push(w); });
+    var opts = [correct]; wrongs.forEach(function(w){ if (opts.indexOf(w) < 0 && opts.length < OPTN) opts.push(w); });
     opts = r.shuffle(opts); var p = CHO('Answer', opts, opts.indexOf(correct)); p.html = !!html; return p;
   }
   function multi(r, pool, label){
     var seen = {}; pool = pool.filter(function(x){ if (seen[x[0]]) return false; seen[x[0]] = 1; return true; });
     var T = r.shuffle(pool.filter(function(x){ return x[1]; })), F = r.shuffle(pool.filter(function(x){ return !x[1]; }));
-    var nt = Math.max(1, Math.min(T.length, r.i(1, 3))), nf = Math.min(F.length, 4 - nt);
-    if (nt + nf < 4) nt = Math.min(T.length, 4 - nf);
+    var K = OPTN, nt = Math.max(1, Math.min(T.length, r.i(1, K - 1))), nf = Math.min(F.length, K - nt);
+    if (nt + nf < K) nt = Math.min(T.length, K - nf);
     if (nf === 0 && F.length){ nf = 1; if (nt > 3) nt = 3; }
     var pick = r.shuffle(T.slice(0, nt).concat(F.slice(0, nf))), a = [];
     pick.forEach(function(x, i){ if (x[1]) a.push(i); });
@@ -1257,7 +1260,7 @@ var EXAM = (function(){
     var correct = q.mc || p.s, opts = [correct], vals = p.t === 'num' ? [p.a] : null;
     var cands = q.wrongs.map(String).concat(p.t === 'num' ? autoNum(r, p.a, correct) : []);
     cands.forEach(function(w){
-      if (opts.length >= 4 || opts.indexOf(w) >= 0) return;
+      if (opts.length >= OPTN || opts.indexOf(w) >= 0) return;
       if (vals){ var v = val(w); if (v == null || vals.some(function(x){ return Math.abs(x - v) <= 1e-9 + Math.abs(x) * 1e-6; })) return; vals.push(v); }
       opts.push(w);
     });
@@ -1896,31 +1899,578 @@ var EXAM = (function(){
     }
   };
 
+  /* ================= Final paper: harder, multi-step generators (one pool per chapter) =================
+     Built from the 2025-26 workbook topics and the worked examples in the module notes (Parts 1 and 2):
+     operation counts T(n), orders of magnitude, travelling salesman n!, Turing machines, adjacency matrices,
+     general rotation matrices, data types, conditional probability and drawing without replacement. */
+  function f2(x){ return fixed(x, 2); }
+  function f3(x){ return fixed(x, 3); }
+  function dedupe(list, not){ var out = []; list.forEach(function(w){ w = String(w); if (w !== String(not) && out.indexOf(w) < 0) out.push(w); }); return out; }
+  function nib(bits){ return bits.replace(/(\d{4})(?=\d)/g, '$1 '); }
+  function bits8(v){ var s = (v & 255).toString(2); while (s.length < 8) s = '0' + s; return s; }
+
+  /* ---- 1. Sets ---- */
+  var U12 = range(1, 12);
+  var SET3 = [
+    ['(A ∪ B)′ ∩ C', function(a, b, c){ return !(a || b) && c; }],
+    ['A′ ∩ (B ∪ C)', function(a, b, c){ return !a && (b || c); }],
+    ['(A ∩ B) ∪ C′', function(a, b, c){ return (a && b) || !c; }],
+    ['(A \\ B) ∪ (B ∩ C)', function(a, b, c){ return (a && !b) || (b && c); }],
+    ['(A ∩ C)′ ∩ B', function(a, b, c){ return !(a && c) && b; }],
+    ['A ∩ (B ∪ C)′', function(a, b, c){ return a && !(b || c); }],
+    ['(A ∪ C) ∩ B′', function(a, b, c){ return (a || c) && !b; }],
+    ['(A ∩ B ∩ C)′ ∩ A', function(a, b, c){ return !(a && b && c) && a; }]
+  ];
+  function set3(op, A, B, C){ return U12.filter(function(x){ return op[1](inS(A, x), inS(B, x), inS(C, x)); }); }
+  var LAWS = [
+    ['(A ∩ B′) ∪ (A ∩ B)', 'A', 'Phân phối: A ∩ (B′ ∪ B) = A ∩ U = A.'],
+    ['(A ∪ B) ∩ (A ∪ B′)', 'A', 'Phân phối: A ∪ (B ∩ B′) = A ∪ ∅ = A.'],
+    ['(A ∩ B)′ ∪ B', 'U', 'De Morgan: A′ ∪ B′ ∪ B = A′ ∪ U = U.'],
+    ['A ∩ (A′ ∪ B)', 'A ∩ B', 'Phân phối: (A ∩ A′) ∪ (A ∩ B) = ∅ ∪ (A ∩ B) = A ∩ B.'],
+    ['(A′ ∩ B′)′', 'A ∪ B', 'De Morgan: (A′)′ ∪ (B′)′ = A ∪ B.'],
+    ['A ∪ (A′ ∩ B)', 'A ∪ B', 'Phân phối: (A ∪ A′) ∩ (A ∪ B) = U ∩ (A ∪ B) = A ∪ B.'],
+    ['(A ∩ B) ∪ (A′ ∩ B)', 'B', 'Phân phối: (A ∪ A′) ∩ B = U ∩ B = B.'],
+    ['(A ∪ B) ∩ A′', 'A′ ∩ B', 'Phân phối: (A ∩ A′) ∪ (B ∩ A′) = A′ ∩ B.'],
+    ['(A′ ∪ B′)′ ∪ (A ∩ B′)', 'A', 'De Morgan: (A ∩ B) ∪ (A ∩ B′) = A ∩ U = A.']
+  ];
+  var H1 = [
+    function setExpr3(r){
+      var A, B, C, op, ans, wr;
+      do { A = r.sample(U12, r.i(4, 6)).sort(byNum); B = r.sample(U12, r.i(4, 6)).sort(byNum); C = r.sample(U12, r.i(4, 6)).sort(byNum); op = r.pick(SET3); ans = set3(op, A, B, C);
+        wr = dedupe(r.shuffle(SET3.filter(function(o){ return o !== op; })).map(function(o){ return setStr(set3(o, A, B, C)); }), setStr(ans)); } while (wr.length < 4);
+      return Q('U = {1, 2, …, 12}, A = ' + setStr(A) + ', B = ' + setStr(B) + ' and C = ' + setStr(C) + '. Find <b>' + op[0] + '</b>.', S0('Answer', ans),
+        '<p>Xét từng phần tử của U và kiểm tra điều kiện của ' + op[0] + '. Kết quả: ' + setStr(ans) + '. Mẹo: tính phần trong ngoặc trước, phần bù lấy theo U = {1, …, 12}.</p>', {wrongs:wr});
+    },
+    function venn3exact(r){
+      var ctx = r.pick([['students', 'Java (J)', 'Python (P)', 'SQL (S)'], ['customers', 'a laptop (L)', 'a phone (P)', 'a tablet (T)'], ['staff', 'walk (W)', 'drive (D)', 'take the train (T)']]);
+      var a = r.i(3, 14), b = r.i(3, 14), c = r.i(3, 14), ab = r.i(1, 8), bc = r.i(1, 8), ac = r.i(1, 8), abc = r.i(1, 6), none = r.i(2, 12);
+      var nA = a + ab + ac + abc, nB = b + ab + bc + abc, nC = c + bc + ac + abc, AB = ab + abc, BC = bc + abc, AC = ac + abc, n = a + b + c + ab + bc + ac + abc + none;
+      var ask = r.pick(['one', 'two', 'none']), sumP = AB + BC + AC, ans = ask === 'one' ? a + b + c : ask === 'two' ? ab + bc + ac : none;
+      var p = 'A survey of ' + n + ' ' + ctx[0] + ' records who uses ' + ctx[1] + ', ' + ctx[2] + ' and ' + ctx[3] + ': ' + nA + ', ' + nB + ' and ' + nC + ' respectively. ' + AB + ' use the first two, ' + BC + ' use the second and third, ' + AC + ' use the first and third, and ' + abc + ' use all three. How many use <b>' + (ask === 'one' ? 'exactly one' : ask === 'two' ? 'exactly two' : 'none') + '</b> of them?';
+      var wr = ask === 'one' ? [nA + nB + nC - sumP + abc, nA + nB + nC - sumP, nA + nB + nC - 2 * sumP + abc, a + b + c + abc] : ask === 'two' ? [sumP - abc, sumP, sumP - 2 * abc, ab + bc + ac + abc] : [n - (nA + nB + nC - sumP), n - (nA + nB + nC), n - (nA + nB + nC - sumP + abc) + abc, none + abc];
+      var sol = '<p>Điền Venn từ trong ra ngoài. Giữa: ' + abc + '. Đúng hai tập: ' + AB + ' − ' + abc + ' = ' + ab + ', ' + BC + ' − ' + abc + ' = ' + bc + ', ' + AC + ' − ' + abc + ' = ' + ac + '. Chỉ một tập: ' + nA + ' − ' + ab + ' − ' + ac + ' − ' + abc + ' = ' + a + ', tương tự ' + b + ' và ' + c + '. ' + (ask === 'one' ? 'Đúng một: ' + a + ' + ' + b + ' + ' + c + ' = ' + ans : ask === 'two' ? 'Đúng hai: ' + ab + ' + ' + bc + ' + ' + ac + ' = ' + ans : '|hợp| = ' + (n - none) + ', không dùng gì: ' + n + ' − ' + (n - none) + ' = ' + ans) + '.</p>';
+      return Q(p, N('Answer', ans), sol, {wrongs:dedupe(wr.filter(function(x){ return x >= 0; }), ans)});
+    },
+    function subsets(r){
+      var n = r.i(4, 7), A = range(1, n), v = r.i(0, 3), x = r.i(1, n), y; do { y = r.i(1, n); } while (y === x);
+      if (v === 0) return Q('A = ' + setStr(A) + '. How many subsets of A contain ' + x + ' but not ' + y + '?', N('Answer', Math.pow(2, n - 2)), '<p>' + x + ' bắt buộc có, ' + y + ' bắt buộc không; ' + (n - 2) + ' phần tử còn lại tùy ý: 2' + sup(n - 2) + ' = ' + Math.pow(2, n - 2) + '.</p>', {wrongs:[Math.pow(2, n - 1), Math.pow(2, n) - 2, Math.pow(2, n - 2) - 1, n - 2]});
+      if (v === 1){ var k = r.i(2, n - 2); return Q('A = ' + setStr(A) + '. How many subsets of A have exactly ' + k + ' elements?', N('Answer', nCr(n, k)), '<p>Chọn ' + k + ' trong ' + n + ' phần tử, không thứ tự: ' + sup(n) + 'C' + sub(k) + ' = ' + nCr(n, k) + '.</p>', {wrongs:[nPr(n, k), Math.pow(2, k), Math.pow(2, n) - nCr(n, k), nCr(n, k - 1)]}); }
+      if (v === 2){ var p = r.i(2, 3), q = r.i(2, 3); return Q('|A| = ' + p + ' and |B| = ' + q + '. How many elements does the power set P(A × B) have?', N('Answer', Math.pow(2, p * q)), '<p>|A × B| = ' + p + ' × ' + q + ' = ' + (p * q) + ', nên |P(A × B)| = 2' + sup(p * q) + ' = ' + Math.pow(2, p * q) + '.</p>', {wrongs:[Math.pow(2, p) * Math.pow(2, q), Math.pow(2, p + q), p * q, Math.pow(2, p * q) - 1]}); }
+      return Q('A = ' + setStr(A) + '. How many proper subsets does A have?', N('Answer', Math.pow(2, n) - 1), '<p>Có 2' + sup(n) + ' = ' + Math.pow(2, n) + ' tập con; bỏ chính A: ' + (Math.pow(2, n) - 1) + '.</p>', {wrongs:[Math.pow(2, n), Math.pow(2, n) - 2, n * n, Math.pow(2, n - 1)]});
+    },
+    function laws(r){
+      var L = r.pick(LAWS), pool = ['A', 'B', 'U', '∅', 'A ∩ B', 'A ∪ B', 'A′ ∩ B', 'A ∩ B′', 'A′'];
+      return Q('Using the laws of sets, simplify <b>' + L[0] + '</b>.', mc(r, L[1], r.shuffle(pool.filter(function(x){ return x !== L[1]; }))), '<p>' + L[2] + '</p>');
+    }
+  ];
+
+  /* ---- 2. Numbers ---- */
+  var H2 = [
+    function twos(r){
+      if (r.f() < 0.5){
+        var x = r.i(5, 127), c = bits8(256 - x), w = [bits8(x | 128), bits8(255 - x), bits8(x), bits8(257 - x)].map(nib);
+        return Q('Write <b>−' + x + '</b> as an 8-bit two’s complement binary number.', mc(r, nib(c), dedupe(w, nib(c))), '<p>' + x + ' = ' + nib(bits8(x)) + '. Đảo bit: ' + nib(bits8(255 - x)) + ', cộng 1: ' + nib(c) + '. Kiểm tra: ' + (256 - x) + ' − 256 = −' + x + '.</p>');
+      }
+      var v = r.i(129, 254), val = v - 256;
+      return Q('The 8-bit two’s complement number <b>' + nib(bits8(v)) + '</b> represents which decimal value?', N('Answer', val, m(val)), '<p>Bit đầu là 1 nên số âm: ' + v + ' − 256 = ' + m(val) + '. (Cách khác: đảo bit được ' + nib(bits8(255 - v)) + ', cộng 1 được ' + (256 - v) + ', thêm dấu trừ.)</p>', {wrongs:[String(v), m(-(v - 128)), m(-(255 - v)), m(val - 1)]});
+    },
+    function mixedBase(r){
+      var a = r.i(40, 255), b = r.i(20, 200), c = r.i(16, 120), ans = a + b - c, A = a.toString(16).toUpperCase(), Bo = b.toString(8), Cb = bin(c), hex = r.f() < 0.4;
+      var p = 'Calculate ' + A + '₁₆ + ' + Bo + '₈ − ' + Cb + '₂, giving your answer in ' + (hex ? 'hexadecimal' : 'decimal') + '.';
+      var sol = '<p>' + A + '₁₆ = ' + a + ', ' + Bo + '₈ = ' + b + ', ' + Cb + '₂ = ' + c + '. ' + a + ' + ' + b + ' − ' + c + ' = ' + ans + (hex ? ' = ' + ans.toString(16).toUpperCase() + '₁₆' : '') + '.</p>';
+      if (hex) return Q(p, B('Answer', ans, 16), sol, {wrongs:[(a + b + c).toString(16).toUpperCase(), (ans + 16).toString(16).toUpperCase(), (ans - 1).toString(16).toUpperCase(), String(ans)]});
+      return Q(p, N('Answer', ans), sol, {wrongs:[a + b + c, ans + 8, ans - 16, a + b]});
+    },
+    function units(r){
+      var v = r.i(0, 2);
+      if (v === 0){ var s = r.i(2, 9), d = 10 * r.i(5, 40), h = d / (s / 1000) / 3600;
+        return Q('A robot moves at ' + s + ' millimetres per second. How many hours does it take to travel ' + d + ' metres? Give your answer to 2 decimal places.', N('hours', +h.toFixed(2), f2(h), {tol:0.011}), '<p>' + d + ' m ÷ (' + s + ' × 10⁻³ m/s) = ' + trim(d / (s / 1000), 2) + ' giây; chia 3600: ≈ ' + f2(h) + ' giờ.</p>', {wrongs:[f2(h * 10), f2(h * 60), f2(h / 10), f2(d / (s / 1000) / 60)]}); }
+      if (v === 1){ var F = r.i(2, 12), R = r.pick([20, 25, 40, 50, 80, 125, 160, 250]), t = F * 1000 / R;
+        return Q('A ' + F + ' GB file is copied at ' + R + ' MB per second (1 GB = 10⁹ bytes, 1 MB = 10⁶ bytes). How many seconds does the copy take (2 decimal places if needed)?', N('seconds', +t.toFixed(2), trim(t, 2), {tol:0.011}), '<p>' + F + ' × 10⁹ ÷ (' + R + ' × 10⁶) = ' + F + ' × 1000 / ' + R + ' = ' + trim(t, 2) + ' giây.</p>', {wrongs:[trim(t / 10, 2), trim(t * 10, 2), trim(F / R, 4), trim(t / 60, 2)]}); }
+      var f = r.pick([1.6, 2, 2.4, 2.5, 3.2, 4, 5]), ns = 1 / f;
+      return Q('A processor runs at ' + f + ' GHz. How long is one clock cycle in nanoseconds?', N('ns', +ns.toFixed(4), trim(ns, 4), {tol:0.0006}), '<p>' + f + ' GHz = ' + f + ' × 10⁹ chu kỳ/giây. Một chu kỳ = 1/(' + f + ' × 10⁹) s = ' + trim(ns, 4) + ' × 10⁻⁹ s = ' + trim(ns, 4) + ' ns.</p>', {wrongs:[trim(f, 4), trim(1000 / f, 4), trim(ns / 1000, 6), trim(ns * 1000, 2)]});
+    },
+    function modHard(r){
+      if (r.f() < 0.5){
+        var p = r.pick([5, 7, 11, 13]), a = r.i(2, p - 1), inv = 1; while ((a * inv) % p !== 1) inv++;
+        return Q('In arithmetic modulo ' + p + ', find x in {0, 1, …, ' + (p - 1) + '} such that ' + a + 'x = 1 (mod ' + p + ').', N('x =', inv), '<p>Thử lần lượt: ' + a + ' × ' + inv + ' = ' + (a * inv) + ' = ' + Math.floor(a * inv / p) + ' × ' + p + ' + 1. Vậy x = ' + inv + ' (nghịch đảo nhân của ' + a + ' mod ' + p + ').</p>', {wrongs:dedupe([p - inv, (inv + 1) % p, a, p - a], inv)});
+      }
+      var n = r.pick([4, 5, 6, 7, 8, 9]), a2 = r.i(3, 15), b2 = r.i(3, 15), c2 = r.i(10, 40), x = a2 - b2 * 2 - c2, ans = ((x % n) + n) % n;
+      return Q('Work out ' + a2 + ' − 2 × ' + b2 + ' − ' + c2 + ' in arithmetic modulo ' + n + ' (answer in {0, …, ' + (n - 1) + '}).', N('Answer', ans), '<p>' + a2 + ' − ' + (2 * b2) + ' − ' + c2 + ' = ' + m(x) + '. Cộng thêm bội của ' + n + ' cho đến khi được số trong {0, …, ' + (n - 1) + '}: ' + m(x) + ' + ' + (ans - x) + ' = ' + ans + '.</p>', {wrongs:dedupe([Math.abs(x) % n, (n - ans) % n, ans + 1, (Math.abs(x) % n + 1) % n], ans)});
+    }
+  ];
+
+  /* ---- 3. Algebra ---- */
+  var REARR = [
+    ['T = 2π√(L/g)', 'L', 'L = gT²/(4π²)', ['L = gT/(2π)', 'L = 4π²g/T²', 'L = g√T/(2π)', 'L = T²/(4π²g)'], 'Chia 2π, bình phương: T²/(4π²) = L/g, nhân g.'],
+    ['V = (1/3)πr²h', 'r', 'r = √(3V/(πh))', ['r = 3V/(πh)', 'r = √(V/(3πh))', 'r = √(3Vπh)', 'r = (3V − πh)/2'], 'Nhân 3, chia πh: r² = 3V/(πh), lấy căn.'],
+    ['A = P(1 + r/100)ⁿ', 'r', 'r = 100((A/P)^(1/n) − 1)', ['r = 100(A/P − 1)/n', 'r = (A/P)^(1/n) − 1', 'r = 100(A − P)^(1/n)', 'r = 100(A/P)^(1/n) − 1'], 'Chia P, lấy căn bậc n: 1 + r/100 = (A/P)^(1/n), rồi trừ 1, nhân 100.'],
+    ['y = (2x + 3)/(x − 1)', 'x', 'x = (y + 3)/(y − 2)', ['x = (y − 3)/(y + 2)', 'x = (3 − y)/(y − 2)', 'x = (y + 3)/(2 − y)', 'x = (2y + 3)/(y − 1)'], 'y(x − 1) = 2x + 3 ⇒ yx − 2x = y + 3 ⇒ x(y − 2) = y + 3.'],
+    ['E = ½mv²', 'v', 'v = √(2E/m)', ['v = 2E/m', 'v = √(E/(2m))', 'v = √(2Em)', 'v = (2E/m)²'], 'Nhân 2, chia m: v² = 2E/m, lấy căn.'],
+    ['S = n(a + l)/2', 'l', 'l = 2S/n − a', ['l = 2S/n + a', 'l = (S − a)/(2n)', 'l = 2(S − a)/n', 'l = S/(2n) − a'], 'Nhân 2, chia n: a + l = 2S/n, trừ a.'],
+    ['F = 9C/5 + 32', 'C', 'C = 5(F − 32)/9', ['C = 5F/9 − 32', 'C = 9(F − 32)/5', 'C = 5(F + 32)/9', 'C = (5F − 32)/9'], 'Trừ 32, nhân 5/9.']
+  ];
+  var H3 = [
+    function quadFormula(r){
+      var a, b, c, D, s;
+      do { a = r.pick([1, 2, 3, -1, -2]); b = r.nz(-9, 9); c = r.nz(-9, 9); D = b * b - 4 * a * c; s = Math.round(Math.sqrt(Math.max(D, 0))); } while (D <= 0 || s * s === D);
+      var roots = [(-b - Math.sqrt(D)) / (2 * a), (-b + Math.sqrt(D)) / (2 * a)].sort(byNum), L = function(xs){ return xs.slice().sort(byNum).map(f2).join(', '); };
+      var w1 = [(b - Math.sqrt(D)) / (2 * a), (b + Math.sqrt(D)) / (2 * a)], w2 = [(-b - Math.sqrt(D)) / a, (-b + Math.sqrt(D)) / a], D2 = b * b + 4 * a * c, w3 = D2 > 0 ? [(-b - Math.sqrt(D2)) / (2 * a), (-b + Math.sqrt(D2)) / (2 * a)] : [roots[0] + 1, roots[1] + 1], w4 = [-b / (2 * a) - Math.sqrt(D), -b / (2 * a) + Math.sqrt(D)];
+      return Q('Solve ' + poly([a, b, c]) + ' = 0, giving both roots to 2 decimal places.', RT('x =', roots, L(roots), 0.006), '<p>Δ = b² − 4ac = ' + m(b * b) + ' − 4(' + m(a) + ')(' + m(c) + ') = ' + D + '. x = (' + m(-b) + ' ± √' + D + ')/' + m(2 * a) + ', nên x ≈ ' + L(roots) + '.</p>', {wrongs:dedupe([L(w1), L(w2), L(w3), L(w4)], L(roots))});
+    },
+    function tickets(r){
+      var pa = r.pick([8, 9, 10, 12, 15]), pc; do { pc = r.pick([4, 5, 6, 7]); } while (pc >= pa);
+      var x = r.i(20, 90), y = r.i(20, 90), T = x + y, R = pa * x + pc * y, askA = r.f() < 0.5;
+      return Q('Adult tickets cost £' + pa + ' and child tickets cost £' + pc + '. ' + T + ' tickets were sold for a total of £' + R + '. How many ' + (askA ? 'adult' : 'child') + ' tickets were sold?', N('Answer', askA ? x : y),
+        '<p>Gọi a, c là số vé: a + c = ' + T + ', ' + pa + 'a + ' + pc + 'c = ' + R + '. Nhân phương trình đầu với ' + pc + ' rồi trừ: ' + (pa - pc) + 'a = ' + (R - pc * T) + ', nên a = ' + x + ', c = ' + y + '.</p>', {wrongs:dedupe([askA ? y : x, Math.round(R / (pa + pc)), Math.round(T / 2), Math.round(R / (askA ? pa : pc))], askA ? x : y)});
+    },
+    function rearrHard(r){ var t = r.pick(REARR); return Q('Make <b>' + t[1] + '</b> the subject of ' + t[0] + '.', mc(r, t[2], t[3]), '<p>' + t[4] + ' Kết quả: ' + t[2] + '.</p>'); },
+    function overtime(r){
+      var w = r.pick([8.40, 9.50, 10.20, 11.44, 12.60, 12.80]), H = r.pick([35, 37, 40]), k = r.i(2, 12) + (r.f() < 0.4 ? 0.5 : 0), pay = w * H + 1.5 * w * k, h = H + k;
+      return Q('Basic pay is £' + w.toFixed(2) + ' an hour for the first ' + H + ' hours a week; extra hours are paid at time and a half. One week a worker earns £' + pay.toFixed(2) + '. How many hours did they work?', N('hours', h, trim(h, 2), {tol:0.01}),
+        '<p>Phần cơ bản: ' + H + ' × ' + w.toFixed(2) + ' = £' + (w * H).toFixed(2) + '. Còn lại £' + (pay - w * H).toFixed(2) + ' trả theo ' + (1.5 * w).toFixed(2) + '/giờ: ' + trim(k, 2) + ' giờ. Tổng ' + trim(h, 2) + ' giờ.</p>', {wrongs:dedupe([trim(pay / w, 2), trim(H + k * 1.5, 2), trim(pay / (1.5 * w), 2), trim(k, 2)], trim(h, 2))});
+    },
+    function years(r){
+      var P = r.pick([500, 1000, 2000, 5000]), rate = r.pick([2, 3, 4, 5, 6, 8]), fac = r.pick([1.5, 2, 2.5, 3]), T = P * fac, n = Math.ceil(Math.log(fac) / Math.log(1 + rate / 100));
+      return Q('£' + P + ' is invested at ' + rate + '% compound interest per year. After how many whole years will it first be worth at least £' + T + '?', N('years', n),
+        '<p>Cần (1 + ' + (rate / 100) + ')ⁿ ≥ ' + fac + ' ⇒ n ≥ ln ' + fac + ' / ln ' + (1 + rate / 100) + ' ≈ ' + f2(Math.log(fac) / Math.log(1 + rate / 100)) + '. Làm tròn lên: ' + n + ' năm.</p>', {wrongs:dedupe([n - 1, n + 1, Math.ceil((fac - 1) * 100 / rate), Math.floor(Math.log(fac) / Math.log(1 + rate / 100))], n)});
+    }
+  ];
+
+  /* ---- 4. Logic ---- */
+  var CLASSF = ['(p → q) ∨ (q → p)', '(p ∧ (p → q)) → q', '(p → q) ∧ (p ∧ ¬q)', '((p → q) ∧ (q → r)) → (p → r)', '(p ∨ q) ∧ (¬p ∧ ¬q)', '(p → q) → (q → p)', '(p ∧ q) → (p ∨ r)', '(p ↔ q) ∧ (p ⊕ q)', '(p ∨ ¬q) ∧ (¬p ∨ q)', '(p ∨ q) → (p ∧ r)', '¬(p → q) ∧ q', '(p → (q → r)) ↔ ((p ∧ q) → r)'];
+  var ARGEN = [
+    [['p → q', 'q → r', '¬r'], '¬p', 'If P, then Q. If Q, then R. It is not the case that R. Therefore, it is not the case that P.'],
+    [['p ∨ q', 'p → r', 'q → r'], 'r', 'Either P or Q. If P, then R. If Q, then R. Therefore, R.'],
+    [['p → q', 'q → r', 'r'], 'p', 'If P, then Q. If Q, then R. R. Therefore, P.'],
+    [['p → (q ∨ r)', '¬q', 'p'], 'r', 'If P, then Q or R. It is not the case that Q. P. Therefore, R.'],
+    [['(p ∧ q) → r', '¬r', 'p'], '¬q', 'If P and Q, then R. It is not the case that R. P. Therefore, it is not the case that Q.'],
+    [['p → (q ∧ r)', '¬q'], 'p', 'If P, then both Q and R. It is not the case that Q. Therefore, P.'],
+    [['p ⊕ q', 'q → r', '¬r'], 'p', 'Either P or Q, but not both. If Q, then R. It is not the case that R. Therefore, P.'],
+    [['p → q', 'q ∨ r', '¬p'], 'r', 'If P, then Q. Q or R. It is not the case that P. Therefore, R.'],
+    [['p → ¬q', 'q ⊕ r', 'p'], 'r', 'If P, then it is not the case that Q. Either Q or R, but not both. P. Therefore, R.'],
+    [['p ∨ q', '¬p ∨ r'], 'q ∨ r', 'P or Q. Either it is not the case that P, or R. Therefore, Q or R.'],
+    [['p → q', '¬q → r', '¬r'], 'p', 'If P, then Q. If it is not the case that Q, then R. It is not the case that R. Therefore, P.']
+  ];
+  var ARGCTX = [['I go out to work', 'I cannot study', 'I complete my coursework'], ['the server is down', 'the website fails', 'customers complain'], ['it rains', 'the match is cancelled', 'the stadium is empty'], ['Anna revises', 'Anna passes', 'Anna graduates'], ['the alarm sounds', 'the building is evacuated', 'the lifts stop']];
+  var CIRC = [['¬(¬p ∧ q)', 'p ∨ ¬q'], ['¬(p ∨ ¬q)', '¬p ∧ q'], ['(p ∧ ¬q) ∨ (¬p ∧ q)', 'p ⊕ q'], ['(p ∨ q) ∧ ¬(p ∧ q)', 'p ⊕ q'], ['¬(¬p ∨ ¬q)', 'p ∧ q'], ['(p ∧ q) ∨ (p ∧ ¬q)', 'p'], ['(p ∨ q) ∧ (p ∨ ¬q)', 'p'], ['¬(p ∧ q) ∧ p', 'p ∧ ¬q'], ['(p ∧ q) ∨ ¬q', 'p ∨ ¬q'], ['¬(p ∨ q) ∨ (p ∧ q)', 'p ↔ q']];
+  var SIMP = ['p', 'q', '¬p', 'p ∧ q', 'p ∨ q', 'p ∨ ¬q', '¬p ∧ q', 'p ∧ ¬q', 'p ⊕ q', 'p ↔ q', '¬p ∨ q', '¬(p ∧ q)'];
+  function gates(f){ return f.replace(/¬/g, 'NOT ').replace(/∧/g, 'AND').replace(/∨/g, 'OR'); }
+  var NEGQ = [
+    ['¬∀x (P(x) → Q(x))', '∃x (P(x) ∧ ¬Q(x))', ['∀x (P(x) → ¬Q(x))', '∃x (¬P(x) → ¬Q(x))', '∀x (¬P(x) ∧ Q(x))', '∃x (P(x) → ¬Q(x))']],
+    ['¬∃x (P(x) ∧ Q(x))', '∀x (P(x) → ¬Q(x))', ['∃x (¬P(x) ∧ ¬Q(x))', '∀x (¬P(x) ∧ ¬Q(x))', '∃x (P(x) → ¬Q(x))', '∀x (P(x) ∧ ¬Q(x))']],
+    ['¬∀x ∃y P(x, y)', '∃x ∀y ¬P(x, y)', ['∀x ∃y ¬P(x, y)', '∃x ∃y ¬P(x, y)', '∀x ∀y ¬P(x, y)', '∃y ∀x ¬P(x, y)']],
+    ['¬∃x ∀y P(x, y)', '∀x ∃y ¬P(x, y)', ['∃x ∃y ¬P(x, y)', '∀x ∀y ¬P(x, y)', '∃x ∀y ¬P(x, y)', '∀y ∃x ¬P(x, y)']],
+    ['¬∀x (P(x) ∨ Q(x))', '∃x (¬P(x) ∧ ¬Q(x))', ['∀x (¬P(x) ∧ ¬Q(x))', '∃x (¬P(x) ∨ ¬Q(x))', '∀x (¬P(x) ∨ ¬Q(x))', '∃x (P(x) ∧ Q(x))']]
+  ];
+  var H4 = [
+    function classify(r){
+      var f = r.pick(CLASSF), rows = TFrows(['p', 'q', 'r']), t = rows.filter(function(env){ return evalBool(f, env); }).length, k = t === rows.length ? 0 : t === 0 ? 1 : 2;
+      return Q('Classify the formula <b>' + f + '</b>.', CHO('Answer', ['Tautology (always true)', 'Contradiction (always false)', 'Contingency (sometimes true, sometimes false)'], k), '<p>Lập bảng chân trị 8 dòng: công thức đúng ở ' + t + '/8 dòng, nên là ' + ['tautology', 'contradiction', 'contingency'][k] + '.</p>');
+    },
+    function argEnglish(r){
+      var A = r.pick(ARGEN), c = r.pick(ARGCTX), vars = ['p', 'q', 'r'], ce = null;
+      TFrows(vars).forEach(function(env){ if (!ce && A[0].every(function(pr){ return evalBool(pr, env); }) && !evalBool(A[1], env)) ce = env; });
+      var en = A[2].replace(/P/g, c[0]).replace(/Q/g, c[1]).replace(/R/g, c[2]);
+      return Q('Let p: "' + c[0] + '", q: "' + c[1] + '", r: "' + c[2] + '". Is this argument valid?<br><i>' + en + '</i>', CHO('Answer', ['Valid', 'Invalid'], ce ? 1 : 0),
+        '<p>Dạng ký hiệu: ' + A[0].join(', ') + ' ⊢ ' + A[1] + '. ' + (ce ? 'Không hợp lệ: với p = ' + TFs(ce.p) + ', q = ' + TFs(ce.q) + ', r = ' + TFs(ce.r) + ' mọi tiền đề đúng nhưng kết luận sai.' : 'Hợp lệ: ở mọi dòng làm tất cả tiền đề đúng, kết luận cũng đúng.') + '</p>');
+    },
+    function circuit(r){
+      var c = r.pick(CIRC), wr = r.shuffle(SIMP.filter(function(f){ return !boolEquiv(f, c[1], ['p', 'q']); }));
+      return Q('A logic circuit has inputs p and q and output <b>' + gates(c[0]) + '</b>. Which simplified expression gives the same output?', mc(r, c[1], wr), '<p>Biểu thức của mạch: ' + c[0] + '. Rút gọn bằng De Morgan và luật phân phối (hoặc so bảng chân trị): ' + c[0] + ' ≡ ' + c[1] + '.</p>');
+    },
+    function quant2(r){
+      var n = r.i(3, 5), D = range(1, n), k = r.i(3, n + 2), kk = r.i(2, 2 * n + 1), j = r.i(2, n * n);
+      var T = r.pick([
+        ['∀x ∃y (x + y = ' + k + ')', function(){ return D.every(function(x){ return D.some(function(y){ return x + y === k; }); }); }],
+        ['∃y ∀x (x ≤ y)', function(){ return true; }], ['∀x ∃y (y > x)', function(){ return false; }], ['∃x ∀y (x ≤ y)', function(){ return true; }],
+        ['∀x ∃y (x × y = ' + j + ')', function(){ return D.every(function(x){ return D.some(function(y){ return x * y === j; }); }); }],
+        ['∃x ∃y (x² + y² = ' + (kk * 2 + 1) + ')', function(){ return D.some(function(x){ return D.some(function(y){ return x * x + y * y === kk * 2 + 1; }); }); }],
+        ['∀x ∀y (x + y ≤ ' + kk + ')', function(){ return 2 * n <= kk; }], ['∃x ∀y (x × y = y)', function(){ return true; }], ['∀x ∃y (x = 2y)', function(){ return false; }]
+      ]), v = T[1]();
+      return Q('The universe of discourse for x and y is {1, 2, …, ' + n + '}. True or false: <b>' + T[0] + '</b>', TF('Answer', v), '<p>Đọc lượng từ từ trái sang phải và thử các giá trị trong {1, …, ' + n + '}: mệnh đề ' + (v ? 'đúng' : 'sai') + '.' + (/^∀x ∃y \(y > x\)/.test(T[0]) ? ' Với x = ' + n + ' không có y nào lớn hơn.' : /x = 2y/.test(T[0]) ? ' Với x = 1 không có y nguyên nào thỏa.' : '') + '</p>');
+    },
+    function negQuant(r){ var t = r.pick(NEGQ); return Q('Which formula is equivalent to <b>' + t[0] + '</b>?', mc(r, t[1], t[2]), '<p>Đẩy ¬ vào trong: ∀ đổi thành ∃ (và ngược lại), rồi phủ định phần thân. ¬(P → Q) ≡ P ∧ ¬Q, ¬(P ∧ Q) ≡ P → ¬Q. Kết quả: ' + t[1] + '.</p>'); }
+  ];
+
+  /* ---- 5. Relations and functions ---- */
+  var PEOPLE = ['Ann', 'Ben', 'Cat', 'Dan'], MODS = ['M1', 'M2', 'M3', 'M4'], ROOMS = ['R1', 'R2', 'R3'];
+  function relImg(R, x){ return R.filter(function(p){ return p[0] === x; }).map(function(p){ return p[1]; }).filter(function(v, i, a){ return a.indexOf(v) === i; }).sort(); }
+  function relStr(R){ return '{' + R.map(function(p){ return '(' + p[0] + ', ' + p[1] + ')'; }).join(', ') + '}'; }
+  var H5 = [
+    function invRational(r){
+      var a, b, c, d, k, den; do { a = r.nz(-4, 5); b = r.nz(-6, 6); c = r.nz(-3, 3); d = r.nz(-6, 6); k = r.nz(-6, 8); den = c * k - a; } while (a * d - b * c === 0 || den === 0 || c * k + d === 0);
+      var num = b - d * k, ans = num / den, fk = (a * k + b) / (c * k + d);
+      return Q('f(x) = (' + poly([a, b]) + ')/(' + poly([c, d]) + '). Find f⁻¹(' + m(k) + ').', N('Answer', ans, frac(num, den)),
+        '<p>Đặt y = f(x) với f(x) = (ax + b)/(cx + d), a = ' + m(a) + ', b = ' + m(b) + ', c = ' + m(c) + ', d = ' + m(d) + '. y(cx + d) = ax + b ⇒ x(cy − a) = b − dy ⇒ f⁻¹(y) = (b − dy)/(cy − a). Thay y = ' + m(k) + ': (' + m(b) + ' − (' + m(d * k) + '))/(' + m(c * k) + ' − (' + m(a) + ')) = ' + frac(num, den) + '. Kiểm tra: f(' + frac(num, den) + ') = ' + m(k) + '.</p>',
+        {wrongs:[frac(a * k + b, c * k + d), frac(b + d * k, den), frac(num, c * k + a || 7), frac(c * k + d, a * k + b || 7)].filter(function(s){ return Math.abs(val(s) - ans) > 1e-9 || isNaN(val(s)); }).concat([m(Math.round(fk) + 1)])});
+    },
+    function compExpr(r){
+      var a = r.pick([2, 3, -2, 4]), b = r.nz(-5, 5), c = r.nz(-5, 5), fog = r.f() < 0.5;
+      var FG = poly([a, 0, a * c + b]), GF = poly([a * a, 2 * a * b, b * b + c]), ans = fog ? FG : GF;
+      var wr = dedupe([fog ? GF : FG, poly([a, 0, c + b]), poly([1, 0, a * c + b]), poly([a * a, 0, b * b + c]), poly([a, b * a, c])], ans);
+      return Q('f(x) = ' + poly([a, b]) + ' and g(x) = ' + poly([1, 0, c]) + '. Find (' + (fog ? 'f ∘ g' : 'g ∘ f') + ')(x).', mc(r, ans, wr), '<p>' + (fog ? 'f(g(x)) = ' + m(a) + '(x² ' + (c < 0 ? '− ' : '+ ') + Math.abs(c) + ') ' + (b < 0 ? '− ' : '+ ') + Math.abs(b) : 'g(f(x)) = (' + poly([a, b]) + ')² ' + (c < 0 ? '− ' : '+ ') + Math.abs(c)) + ' = ' + ans + '. Hàm bên phải làm trước.</p>');
+    },
+    function rangeQuad(r){
+      var a = r.pick([2, 3, -1, -2]), h = r.nz(-4, 4), k = r.i(-9, 9), b = -2 * a * h, c = a * h * h + k, s = a > 0 ? '≥' : '≤', o = a > 0 ? '≤' : '≥', ans = 'f(x) ' + s + ' ' + m(k);
+      var wr = dedupe(['f(x) ' + o + ' ' + m(k), 'f(x) ' + s + ' ' + m(c), 'f(x) ' + s + ' ' + m(-k), 'f(x) ' + s + ' ' + m(h), 'f(x) ' + o + ' ' + m(c)], ans);
+      return Q('Find the range of f(x) = ' + poly([a, b, c]) + ', x ∈ ℝ.', mc(r, ans, wr), '<p>Hoàn thành bình phương: f(x) = ' + m(a) + '(x ' + (h < 0 ? '+ ' : '− ') + Math.abs(h) + ')² ' + (k < 0 ? '− ' : '+ ') + Math.abs(k) + '. Vì hệ số ' + (a > 0 ? 'dương, đồ thị có điểm thấp nhất' : 'âm, đồ thị có điểm cao nhất') + ' tại (' + m(h) + ', ' + m(k) + '), nên range là ' + ans + '.</p>');
+    },
+    function expEq(r){
+      var base = r.pick([2, 3, 5, 10]), p = r.pick([1, 2, 3]), q = r.i(-2, 3), K; do { K = r.i(7, 300); } while (Math.abs(Math.log(K) / Math.log(base) - Math.round(Math.log(K) / Math.log(base))) < 1e-9);
+      var L = Math.log(K) / Math.log(base), x = (L - q) / p, ex = (p === 1 ? '' : p) + 'x' + (q ? (q < 0 ? ' − ' : ' + ') + Math.abs(q) : '');
+      return Q('Solve ' + base + '<sup>' + ex + '</sup> = ' + K + ', giving x to 3 decimal places.', N('x =', +x.toFixed(3), f3(x), {tol:0.0011}),
+        '<p>Lấy log cơ số ' + base + ': ' + ex + ' = log' + sub(base) + ' ' + K + ' = ln ' + K + '/ln ' + base + ' ≈ ' + f3(L) + '. Vậy x = (' + f3(L) + (q ? (q < 0 ? ' + ' : ' − ') + Math.abs(q) : '') + ')/' + p + ' ≈ ' + f3(x) + '.</p>', {wrongs:dedupe([f3((L + q) / p), f3(L / p - q), f3((Math.log10(K) - q) / p), f3((L - q) * p)], f3(x))});
+    },
+    function relComp(r){
+      var R, Sr, who, ans, wr, guard = 0;
+      do { R = []; Sr = []; PEOPLE.forEach(function(p){ r.sample(MODS, r.i(1, 2)).forEach(function(md){ R.push([p, md]); }); }); MODS.forEach(function(md){ Sr.push([md, r.pick(ROOMS)]); if (r.f() < 0.3) Sr.push([md, r.pick(ROOMS)]); });
+        Sr = Sr.filter(function(p, i){ return Sr.findIndex(function(q){ return q[0] === p[0] && q[1] === p[1]; }) === i; });
+        who = r.pick(PEOPLE); ans = []; relImg(R, who).forEach(function(md){ ans = ans.concat(relImg(Sr, md)); }); ans = ans.filter(function(v, i, a){ return a.indexOf(v) === i; }).sort();
+        var others = PEOPLE.filter(function(p){ return p !== who; }).map(function(p){ var o = []; relImg(R, p).forEach(function(md){ o = o.concat(relImg(Sr, md)); }); return setStr(o.filter(function(v, i, a){ return a.indexOf(v) === i; }).sort()); });
+        wr = dedupe([setStr(relImg(R, who))].concat(others, [setStr(ROOMS), setStr(relImg(Sr, relImg(R, who)[0]))]), setStr(ans)); } while (wr.length < 4 && guard++ < 50);
+      return Q('Relation R (student → module) = ' + relStr(R) + '. Relation S (module → room) = ' + relStr(Sr) + '. Find (S ∘ R)(' + who + '), the set of rooms ' + who + ' may need.', S('Answer', ans, setStr(ans)),
+        '<p>R(' + who + ') = ' + setStr(relImg(R, who)) + '. Lấy ảnh qua S của từng module: ' + relImg(R, who).map(function(md){ return 'S(' + md + ') = ' + setStr(relImg(Sr, md)); }).join(', ') + '. Hợp lại: ' + setStr(ans) + '. R làm trước vì nằm bên phải.</p>', {wrongs:wr});
+    },
+    function signal(r){
+      var k = r.pick([50, 100, 200, 250, 400, 500, 1000]), a = r.i(2, 9), T = 2 / k * 1000;
+      return Q('A signal is modelled by y = ' + a + ' sin(' + k + 'πt), with t in seconds. Find its period in milliseconds.', N('ms', T, trim(T, 3), {tol:1e-6}), '<p>ω = ' + k + 'π, T = 2π/ω = 2/' + k + ' s = ' + trim(T, 3) + ' ms. (Tần số f = ' + (k / 2) + ' Hz.)</p>', {wrongs:dedupe([trim(1000 / k, 3), trim(k / 2, 3), trim(2 * k, 3), trim(T * 1000, 3)], trim(T, 3))});
+    }
+  ];
+
+  /* ---- 6. Trigonometry ---- */
+  function trigQuad(c2, c1, c0, f2n, f1n){
+    var parts = []; [[c2, f2n], [c1, f1n], [c0, '']].forEach(function(t){ var c = t[0]; if (!c) return; var a = Math.abs(c), body = t[1] ? (a === 1 ? '' : a + ' ') + t[1] : String(a); parts.push(parts.length ? (c < 0 ? ' − ' : ' + ') + body : (c < 0 ? '−' : '') + body); });
+    return parts.join('') + ' = 0';
+  }
+  var IDENT = [
+    ['(1 − cos²x)/sin x', 'sin x', ['cos x', 'tan x', '1', 'sin²x']], ['tan x cos x', 'sin x', ['cos x', '1', 'tan²x', 'cos²x']],
+    ['sin 2x / (2 cos x)', 'sin x', ['cos x', 'sin x cos x', 'tan x', '2 sin x']], ['(sin x + cos x)²', '1 + sin 2x', ['1', '1 + cos 2x', 'sin 2x', '2 + sin 2x']],
+    ['cos⁴x − sin⁴x', 'cos 2x', ['1', 'sin 2x', '−cos 2x', '2 cos²x']], ['1 − 2 sin²x', 'cos 2x', ['sin 2x', 'cos²x', '1 − sin 2x', '2 cos²x']], ['sec²x − tan²x', '1', ['0', 'sec x', 'tan²x', '2']]
+  ];
+  var H6 = [
+    function trigQuadratic(r){
+      var RT0 = [[-1, 1], [-1, 2], [0, 1], [1, 2], [1, 1], [2, 1], [-2, 1], [3, 2]], fn, A, Bq, sols, valid;
+      do { fn = r.pick(['sin', 'cos']); var ps = r.sample(RT0, 2); A = ps[0]; Bq = ps[1]; valid = [A, Bq].filter(function(p){ return Math.abs(p[0] / p[1]) <= 1; }); } while (!valid.length);
+      var c2 = A[1] * Bq[1], c1 = -(A[1] * Bq[0] + Bq[1] * A[0]), c0 = A[0] * Bq[0], mixed = fn === 'cos' && c1 !== 0 && c2 + c0 !== 0 && r.f() < 0.5, eq;
+      if (mixed) eq = trigQuad(c2, -c1, -(c2 + c0), 'sin²x', 'cos x');
+      else eq = trigQuad(c2, c1, c0, fn + '²x', fn + ' x');
+      sols = []; valid.forEach(function(p){ sols = sols.concat(solveTrig(fn, p[0] / p[1])); }); sols = sols.map(norm360).filter(function(x, i, a){ return a.indexOf(x) === i; }).sort(byNum);
+      var other = fn === 'sin' ? 'cos' : 'sin', w = [], ang = angList(sols);
+      w.push(angList(solveTrig(fn, valid[0][0] / valid[0][1])));
+      var sw = []; valid.forEach(function(p){ sw = sw.concat(solveTrig(other, p[0] / p[1])); }); w.push(angList(sw));
+      var neg = []; [A, Bq].forEach(function(p){ if (Math.abs(p[0] / p[1]) <= 1) neg = neg.concat(solveTrig(fn, -p[0] / p[1])); }); if (neg.length) w.push(angList(neg));
+      w.push(angList(valid.map(function(p){ return fn === 'sin' ? Math.asin(p[0] / p[1]) / DEG : Math.acos(p[0] / p[1]) / DEG; })));
+      w.push(angList(sols.concat([sols[0] + 180])));
+      w.push(angList(sols.map(function(x){ return 180 - x; }))); w.push(angList(sols.map(function(x){ return 360 - x; }))); w.push(angList(sols.map(function(x){ return x + 90; })));
+      if (sols.length > 1) w.push(angList(sols.slice(1)));
+      w.push(angList(sols.map(function(x){ return x + 30; }))); w.push(angList(sols.map(function(x){ return 180 + x; }).concat(sols)));
+      return Q('Solve ' + eq + ' for 0° ≤ x &lt; 360°.', RT('x (degrees)', sols, ang, 0.06, 'VD: 30, 150'),
+        '<p>' + (mixed ? 'Thay sin²x = 1 − cos²x để được phương trình bậc hai theo cos x: ' + trigQuad(c2, c1, c0, 'cos²x', 'cos x') + '. ' : '') + 'Đặt t = ' + fn + ' x và phân tích: ' + [A, Bq].map(function(p){ return '(' + (p[1] === 1 ? '' : p[1]) + 't' + (p[0] ? (p[0] < 0 ? ' + ' : ' − ') + Math.abs(p[0]) : '') + ')'; }).join('') + ' = 0, nên t = ' + frac(A[0], A[1]) + ' hoặc ' + frac(Bq[0], Bq[1]) + '. Chỉ giữ giá trị trong [−1, 1]. Đáp án: ' + ang + '.</p>', {wrongs:dedupe(w.filter(Boolean), ang)});
+    },
+    function triangle(r){
+      var v = r.i(0, 2), b = r.i(4, 15), c = r.i(4, 15), A = r.pick([35, 40, 50, 65, 70, 80, 100, 110, 120, 135]);
+      if (v === 0){ var a = Math.sqrt(b * b + c * c - 2 * b * c * Math.cos(A * DEG));
+        return Q('In triangle ABC, b = ' + b + ' cm, c = ' + c + ' cm and angle A = ' + A + '°. Find a to 2 decimal places.', N('cm', +a.toFixed(2), f2(a), {tol:0.011}), '<p>Định lý cos: a² = b² + c² − 2bc cos A = ' + (b * b) + ' + ' + (c * c) + ' − 2(' + b + ')(' + c + ') cos ' + A + '° ≈ ' + f2(a * a) + ', a ≈ ' + f2(a) + ' cm.</p>', {wrongs:[f2(Math.sqrt(b * b + c * c + 2 * b * c * Math.cos(A * DEG))), f2(Math.sqrt(Math.abs(b * b + c * c - 2 * b * c * Math.cos(A)))), f2(Math.sqrt(b * b + c * c - b * c * Math.cos(A * DEG))), f2(b * b + c * c - 2 * b * c * Math.cos(A * DEG))]}); }
+      if (v === 1){ var Bd = r.pick([30, 40, 45, 55, 60]), An = r.pick([50, 65, 70, 75, 80]), aS = r.i(5, 20), bS = aS * Math.sin(Bd * DEG) / Math.sin(An * DEG);
+        return Q('In triangle ABC, angle A = ' + An + '°, angle B = ' + Bd + '° and a = ' + aS + ' cm. Find b to 2 decimal places.', N('cm', +bS.toFixed(2), f2(bS), {tol:0.011}), '<p>Định lý sin: b = a sin B / sin A = ' + aS + ' × sin ' + Bd + '° / sin ' + An + '° ≈ ' + f2(bS) + ' cm.</p>', {wrongs:[f2(aS * Math.sin(An * DEG) / Math.sin(Bd * DEG)), f2(aS * Math.sin((180 - An - Bd) * DEG) / Math.sin(An * DEG)), f2(aS * Bd / An), f2(aS * Math.cos(Bd * DEG) / Math.cos(An * DEG))]}); }
+      var area = 0.5 * b * c * Math.sin(A * DEG);
+      return Q('In triangle ABC, b = ' + b + ' cm, c = ' + c + ' cm and angle A = ' + A + '°. Find the area to 2 decimal places.', N('cm²', +area.toFixed(2), f2(area), {tol:0.011}), '<p>Diện tích = ½bc sin A = ½ × ' + b + ' × ' + c + ' × sin ' + A + '° ≈ ' + f2(area) + ' cm².</p>', {wrongs:[f2(b * c * Math.sin(A * DEG)), f2(0.5 * b * c * Math.cos(A * DEG)), f2(0.5 * b * c), f2(0.5 * b * c * Math.abs(Math.sin(A)))]});
+    },
+    function identity(r){ var t = r.pick(IDENT); return Q('Simplify <b>' + t[0] + '</b>.', mc(r, t[1], t[2]), '<p>Dùng sin²x + cos²x = 1, tan x = sin x / cos x, sin 2x = 2 sin x cos x, cos 2x = cos²x − sin²x = 1 − 2 sin²x, sec²x = 1 + tan²x. Kết quả: ' + t[1] + '.</p>'); },
+    function radSolve(r){
+      var fn = r.pick(['sin', 'cos']), v = (r.f() < 0.5 ? -1 : 1) * r.i(15, 90) / 100, a = fn === 'sin' ? Math.asin(v) : Math.acos(v), TP = 2 * Math.PI;
+      var sols = fn === 'sin' ? [a, Math.PI - a] : [a, TP - a]; sols = sols.map(function(x){ return ((x % TP) + TP) % TP; }).sort(byNum);
+      var L = function(xs){ return xs.map(function(x){ return ((x % TP) + TP) % TP; }).sort(byNum).map(f2).join(', '); }, ans = L(sols);
+      return Q('Solve ' + fn + ' x = ' + m(v) + ' for 0 ≤ x &lt; 2π, giving x in radians to 2 decimal places.', RT('x (radians)', sols, ans, 0.006),
+        '<p>Máy tính đặt RAD: ' + fn + '⁻¹(' + m(v) + ') ≈ ' + f2(a) + '. ' + (fn === 'sin' ? 'Nghiệm thứ hai π − x₁' : 'Nghiệm thứ hai 2π − x₁') + ', đưa về [0, 2π): ' + ans + '.</p>',
+        {wrongs:dedupe([L(fn === 'sin' ? [a, TP - a] : [a, Math.PI - a]), L([a, Math.PI + a]), sols.map(function(x){ return (x / DEG).toFixed(1); }).join(', '), L([a])], ans)});
+    },
+    function segment2(r){
+      var rad = r.i(4, 20), th = r.i(8, 30) / 10, v = r.f() < 0.5;
+      if (v){ var maj = Math.PI * rad * rad - 0.5 * rad * rad * (th - Math.sin(th));
+        return Q('A chord of a circle of radius ' + rad + ' cm subtends ' + th + ' radians at the centre. Find the area of the <b>major</b> segment to 2 decimal places.', N('cm²', +maj.toFixed(2), f2(maj), {tol:Math.max(0.02, maj * 0.001)}), '<p>Viên phân nhỏ = ½r²(θ − sin θ) ≈ ' + f2(0.5 * rad * rad * (th - Math.sin(th))) + '. Viên phân lớn = πr² − viên phân nhỏ ≈ ' + f2(maj) + ' cm².</p>', {wrongs:[f2(0.5 * rad * rad * (th - Math.sin(th))), f2(Math.PI * rad * rad - 0.5 * rad * rad * th), f2(0.5 * rad * rad * (2 * Math.PI - th)), f2(Math.PI * rad * rad - 0.5 * rad * rad * (th - Math.sin(th * DEG)))]}); }
+      var per = rad * th + 2 * rad * Math.sin(th / 2);
+      return Q('A minor segment is cut off by a chord that subtends ' + th + ' radians at the centre of a circle of radius ' + rad + ' cm. Find the perimeter of the segment to 2 decimal places.', N('cm', +per.toFixed(2), f2(per), {tol:0.011}), '<p>Chu vi = cung + dây = rθ + 2r sin(θ/2) = ' + f2(rad * th) + ' + ' + f2(2 * rad * Math.sin(th / 2)) + ' ≈ ' + f2(per) + ' cm.</p>', {wrongs:[f2(rad * th), f2(rad * th + 2 * rad * Math.sin(th)), f2(rad * th + rad * Math.sin(th / 2)), f2(2 * rad + rad * th)]});
+    }
+  ];
+
+  /* ---- 7. Pattern matching and unification ---- */
+  var H7 = [
+    function unifyHard(r){
+      var c = r.sample(['a', 'b', 'c', 'tom', 'ann', '3', '7', 'red'], 3), c1 = c[0], c2 = c[1], c3 = c[2], F = 'fail (no unifier)';
+      var t = r.pick([
+        ['f(X, g(Y, X))', 'f(' + c1 + ', g(' + c2 + ', Z))', 'X = ' + c1 + ', Y = ' + c2 + ', Z = ' + c1, ['X = ' + c1 + ', Y = ' + c2 + ', Z = ' + c2, 'X = ' + c1 + ', Y = ' + c2 + ' (Z free)', F, 'X = Z, Y = ' + c2], 'X = ' + c1 + '; rồi g(Y, X) với g(' + c2 + ', Z): Y = ' + c2 + ', Z = X = ' + c1 + '.'],
+        ['f(X, g(X))', 'f(' + c1 + ', g(' + c2 + '))', F, ['X = ' + c1, 'X = ' + c2, 'X = ' + c1 + ', X = ' + c2, 'X = g(' + c2 + ')'], 'X = ' + c1 + ' từ tham số đầu, nhưng g(X) = g(' + c2 + ') đòi X = ' + c2 + '. Mâu thuẫn.'],
+        ['p(X, Y, X)', 'p(Z, ' + c1 + ', ' + c2 + ')', 'X = ' + c2 + ', Y = ' + c1 + ', Z = ' + c2, ['X = Z, Y = ' + c1, 'X = ' + c2 + ', Y = ' + c1 + ', Z = ' + c1, F, 'X = ' + c1 + ', Y = ' + c1 + ', Z = ' + c2], 'X = Z, Y = ' + c1 + ', X = ' + c2 + ' nên Z = ' + c2 + ' (unification hai chiều).'],
+        ['h(k(X), Y)', 'h(Y, k(' + c1 + '))', 'X = ' + c1 + ', Y = k(' + c1 + ')', [F, 'X = ' + c1 + ', Y = ' + c1, 'X = k(' + c1 + '), Y = k(' + c1 + ')', 'Y = k(X)'], 'Y = k(X) và Y = k(' + c1 + ') ⇒ k(X) = k(' + c1 + ') ⇒ X = ' + c1 + '.'],
+        ['f(X, Y)', 'f(g(Y), ' + c1 + ')', 'X = g(' + c1 + '), Y = ' + c1, ['X = ' + c1 + ', Y = g(' + c1 + ')', F, 'X = g(' + c1 + '), Y = g(' + c1 + ')', 'X = g, Y = ' + c1], 'Y = ' + c1 + ', X = g(Y) = g(' + c1 + ').'],
+        ['[X, Y]', '[' + c1 + ', ' + c2 + ', ' + c3 + ']', F, ['X = ' + c1 + ', Y = ' + c2, 'X = ' + c1 + ', Y = [' + c2 + ', ' + c3 + ']', 'X = ' + c2 + ', Y = ' + c3, 'X = [' + c1 + '], Y = [' + c2 + ', ' + c3 + ']'], 'Hai danh sách khác độ dài (2 và 3) nên không khớp được.'],
+        ['f(X, X, Y)', 'f(' + c1 + ', Z, Z)', 'X = ' + c1 + ', Y = ' + c1 + ', Z = ' + c1, ['X = ' + c1 + ', Z = ' + c1 + ' (Y free)', F, 'X = ' + c1 + ', Y = Z', 'X = Z = Y'], 'X = ' + c1 + ', X = Z nên Z = ' + c1 + ', Y = Z = ' + c1 + '.'],
+        ['g(X, ' + c1 + ')', 'g(' + c2 + ', X)', F, ['X = ' + c2, 'X = ' + c1, 'X = ' + c1 + ', X = ' + c2, 'X = g(' + c1 + ')'], 'X = ' + c2 + ' và X = ' + c1 + ' cùng lúc: mâu thuẫn.']
+      ]);
+      return Q('Unify <code>' + t[0] + '</code> with <code>' + t[1] + '</code>. Upper-case letters are variables, lower-case words and numbers are constants. What is the result?', mc(r, t[2], t[3]), '<p>' + t[4] + ' Kết quả: ' + t[2] + '.</p>');
+    }
+  ];
+  var M7 = {
+    multi:function pmMulti(r){
+      var pool = [['Pattern matching is one-sided: only variables in the pattern are assigned', true], ['Unification is two-sided: variables on both sides can be assigned', true], ['Unification can create equality constraints between variables', true], ['A term can only unify with another term of the same structure', true], ['1 = 2 can never unify', true],
+        ['Pattern matching works on logical variables', false], ['f(X) unifies with f(X, Y)', false], ['Unification assignments must be done in the order they are presented', false], ['[a, b] = [1, 2, 3] succeeds', false], ['Pattern matching assignments can always be repeated without changing the effect', false]];
+      return Q('Which of the following statements about pattern matching and unification are true? Select all that apply.', multi(r, pool), '<p>Theo bảng so sánh trong notes: pattern matching một chiều, biến thường, tuần tự, không tạo ràng buộc; unification hai chiều, biến logic, không tuần tự, idempotent, chỉ khớp được hai term cùng cấu trúc.</p>');
+    }
+  };
+
+  /* ---- 8. Vectors and matrices ---- */
+  var TR = [[[[0, 1], [1, 0]], 'reflection in y = x'], [[[0, -1], [1, 0]], 'rotation 90° anticlockwise about O'], [[[0, 1], [-1, 0]], 'rotation 90° clockwise about O'], [[[1, 0], [0, -1]], 'reflection in the x-axis'], [[[-1, 0], [0, 1]], 'reflection in the y-axis'], [[[-1, 0], [0, -1]], 'rotation 180° about O'], [[[0, -1], [-1, 0]], 'reflection in y = −x']];
+  function ap(M, p){ return [M[0][0] * p[0] + M[0][1] * p[1], M[1][0] * p[0] + M[1][1] * p[1]]; }
+  function ptS(p){ return '(' + p.map(function(v){ return m(+(+v).toFixed(2)); }).join(', ') + ')'; }
+  var H8 = [
+    function combo(r){
+      var t1, t2, p, i1, i2, guard = 0; do { var two = r.sample(TR, 2); t1 = two[0]; t2 = two[1]; p = [r.nz(-6, 6), r.nz(-6, 6)]; i1 = ap(t2[0], ap(t1[0], p)); i2 = ap(t1[0], ap(t2[0], p)); } while ((ptS(i1) === ptS(i2) || Math.abs(p[0]) === Math.abs(p[1])) && guard++ < 50);
+      if (r.f() < 0.5) return Q('The point ' + ptS(p) + ' is first transformed by ' + matHTML(t1[0]) + ' (' + t1[1] + ') and then by ' + matHTML(t2[0]) + ' (' + t2[1] + '). Find the final image.', {t:'vec', l:'Image', a:i1, s:ptS(i1), ph:'(x, y)'},
+        '<p>Bước 1: ' + ptS(ap(t1[0], p)) + '. Bước 2: ' + ptS(i1) + '. Thứ tự quan trọng: làm theo thứ tự ngược sẽ ra ' + ptS(i2) + '.</p>', {wrongs:dedupe([ptS(i2), ptS(ap(t1[0], p)), ptS(ap(t2[0], p)), ptS([-i1[0], -i1[1]])], ptS(i1))});
+      var P = matMul(t2[0], t1[0]), Pw = matMul(t1[0], t2[0]);
+      return Q('Transformation ' + matHTML(t1[0]) + ' is applied first, followed by ' + matHTML(t2[0]) + '. Which single matrix has the same effect?', MX('Matrix', P, matStr(P)), '<p>"T₁ rồi T₂" ứng với tích T₂T₁ (ma trận làm trước đứng bên phải): ' + matHTML(P) + '.</p>',
+        {mc:matHTML(P), html:true, wrongs:dedupe([matHTML(Pw), matHTML(mapM(t1[0], function(v, i, j){ return v + t2[0][i][j]; })), matHTML(mapM(P, function(v){ return -v; })), matHTML(mapM(t1[0], function(v, i, j){ return v * t2[0][i][j]; }))], matHTML(P))});
+    },
+    function matPoly(r){
+      var A = rmat(r, 2, 2), k = r.i(2, 4), A2 = matMul(A, A), ans = mapM(A2, function(v, i, j){ return v - k * A[i][j]; });
+      return Q('A = ' + matHTML(A) + '. Find A² − ' + k + 'A.', MX('Answer', ans, matStr(ans)), '<p>A² = ' + matHTML(A2) + ', ' + k + 'A = ' + matHTML(mapM(A, function(v){ return k * v; })) + '. Trừ từng phần tử: ' + matHTML(ans) + '.</p>',
+        {mc:matHTML(ans), html:true, wrongs:dedupe([matHTML(mapM(A2, function(v, i, j){ return v + k * A[i][j]; })), matHTML(mapM(A, function(v){ return v * v - k * v; })), matHTML(mapM(A2, function(v, i, j){ return v - (i === j ? k : 0); })), matHTML(mapM(ans, function(v, i, j){ return i === 0 && j === 1 ? v + 1 : v; }))], matHTML(ans))});
+    },
+    function vecLen(r){
+      if (r.f() < 0.5){
+        var p = [r.nz(-5, 6), r.nz(-5, 6), r.i(-4, 5)], q = [r.nz(-5, 6), r.nz(-5, 6), r.i(-4, 5)], k = r.pick([2, 3]), d = p.map(function(v, i){ return v - k * q[i]; }), L = Math.sqrt(d.reduce(function(s, v){ return s + v * v; }, 0));
+        return Q('p = ' + ptS(p) + ' and q = ' + ptS(q) + ' are vectors in 3D. Find |p − ' + k + 'q| to 2 decimal places.', N('Answer', +L.toFixed(2), f2(L), {tol:0.011}),
+          '<p>p − ' + k + 'q = ' + ptS(d) + '. |p − ' + k + 'q| = √(' + d.map(function(v){ return '(' + m(v) + ')²'; }).join(' + ') + ') = √' + d.reduce(function(s, v){ return s + v * v; }, 0) + ' ≈ ' + f2(L) + '.</p>', {wrongs:dedupe([f2(Math.sqrt(p.reduce(function(s, v, i){ return s + Math.pow(v + k * q[i], 2); }, 0))), f2(d.reduce(function(s, v){ return s + v * v; }, 0)), f2(d.reduce(function(s, v){ return s + Math.abs(v); }, 0)), f2(Math.sqrt(p.reduce(function(s, v, i){ return s + Math.pow(v - q[i], 2); }, 0)))], f2(L))});
+      }
+      var a = r.i(1, 9), b = r.nz(-9, 9), th = Math.atan(b / a) / DEG;
+      return Q('Find the angle the vector r = ' + a + 'i ' + (b < 0 ? '− ' : '+ ') + Math.abs(b) + 'j makes with the positive x-axis, in degrees to 1 decimal place (negative if below the axis).', N('θ =', +th.toFixed(1), fixed(th, 1), {tol:0.06}),
+        '<p>tan θ = ' + m(b) + '/' + a + ' ⇒ θ = tan⁻¹(' + trim(b / a, 4) + ') ≈ ' + fixed(th, 1) + '°. (Độ dài |r| = √' + (a * a + b * b) + '.)</p>', {wrongs:dedupe([fixed(Math.atan(a / b) / DEG, 1), fixed(90 - th, 1), fixed(Math.atan(b / a), 1), fixed(-th, 1)], fixed(th, 1))});
+    },
+    function singular(r){
+      if (r.f() < 0.5){ var a, b, c, k; do { a = r.nz(-6, 6); b = r.nz(-6, 6); c = r.pick([1, 2, 3, -2, 4]); } while ((a * b) % c !== 0); k = a * b / c;
+        return Q('For which value of k is the matrix ' + matHTML([['k', a], [b, c]]) + ' singular (has no inverse)?', N('k =', k), '<p>Ma trận suy biến khi det = 0: ' + m(c) + 'k − (' + m(a) + ')(' + m(b) + ') = 0 ⇒ k = ' + m(a * b) + '/' + m(c) + ' = ' + m(k) + '.</p>', {wrongs:dedupe([m(-k), m(a * b), m(k + c), m(c)], m(k))}); }
+      var s = r.i(2, 7), u = r.pick([1, 2, 4]), v2 = s * s / u; if (v2 % 1) { u = 1; v2 = s * s; }
+      return Q('Find the positive value of k for which ' + matHTML([['k', u], [v2, 'k']]) + ' is singular.', N('k =', s), '<p>det = k² − ' + u + ' × ' + v2 + ' = k² − ' + (s * s) + ' = 0 ⇒ k = ±' + s + '; giá trị dương là ' + s + '.</p>', {wrongs:dedupe([s * s, u + v2, m(-s), s + 1], s)});
+    },
+    function rotate(r){
+      var th = r.pick([30, 45, 60, 120, 150]), p = [r.nz(-5, 6), r.nz(-5, 6)], cw = r.f() < 0.4, c = Math.cos(th * DEG), s = Math.sin(th * DEG);
+      var M = cw ? [[c, s], [-s, c]] : [[c, -s], [s, c]], Mo = cw ? [[c, -s], [s, c]] : [[c, s], [-s, c]], img = ap(M, p), L = function(q){ return '(' + q.map(f2).join(', ') + ')'; };
+      return Q('Rotate the point ' + ptS(p) + ' about the origin through ' + th + '° ' + (cw ? 'clockwise' : 'anticlockwise') + '. Give the coordinates to 2 decimal places.', mc(r, L(img), dedupe([L(ap(Mo, p)), L(ap([[s, -c], [c, s]], p)), L(ap(M, [p[1], p[0]])), L([-img[0], -img[1]])], L(img))),
+        '<p>Ma trận quay ' + (cw ? 'cùng' : 'ngược') + ' chiều kim đồng hồ góc θ là ' + (cw ? '(cos θ  sin θ; −sin θ  cos θ)' : '(cos θ  −sin θ; sin θ  cos θ)') + '. Nhân với ' + ptS(p) + ': ' + L(img) + '.</p>');
+    }
+  ];
+
+  /* ---- 9. Graph theory ---- */
+  function randGraph(r, n, extra){
+    var Vs = 'ABCDEFG'.slice(0, n).split(''), keys = {}, E = [];
+    function add(a, b){ var k = a < b ? a + b : b + a; if (keys[k] || a === b) return false; keys[k] = 1; E.push([k[0], k[1]]); return true; }
+    for (var i = 1; i < n; i++) add(Vs[i], Vs[r.i(0, i - 1)]);
+    var g = 0; while (extra > 0 && g++ < 80){ var e = r.sample(Vs, 2); if (add(e[0], e[1])) extra--; }
+    return {V:Vs, E:E, has:function(a, b){ return !!keys[a < b ? a + b : b + a]; }};
+  }
+  function kruskal(Vs, edges){
+    var sorted = edges.slice().sort(function(a, b){ return a[2] - b[2] || (a[0] + a[1] < b[0] + b[1] ? -1 : 1); }), par = {}, chosen = [], rej = [], total = 0;
+    Vs.forEach(function(v){ par[v] = v; }); function find(x){ while (par[x] !== x) x = par[x]; return x; }
+    sorted.forEach(function(e){ if (chosen.length === Vs.length - 1) return; var a = find(e[0]), b = find(e[1]); if (a !== b){ par[a] = b; chosen.push(e); total += e[2]; } else rej.push(e); });
+    return {sorted:sorted, chosen:chosen, rej:rej, total:total};
+  }
+  var WTP = ['a path', 'a trail but not a path', 'a walk but not a trail', 'not a walk'];
+  var H9 = [
+    function walkType(r){
+      var g = randGraph(r, r.i(5, 6), r.i(2, 4)), seq, k, guard = 0, want = r.i(0, 3);
+      do {
+        var L = r.i(4, 5), cur = r.pick(g.V); seq = [cur];
+        for (var i = 0; i < L; i++){ var nb = g.V.filter(function(v){ return g.has(cur, v) && (want === 2 || seq.indexOf(v) < 0 || want === 1 && v !== seq[seq.length - 2]); }); if (!nb.length) break; cur = r.pick(nb); seq.push(cur); }
+        if (want === 3){ var non = []; g.V.forEach(function(a){ g.V.forEach(function(b){ if (a < b && !g.has(a, b)) non.push([a, b]); }); }); if (non.length){ var e = r.pick(non); seq = [e[0], e[1]].concat(seq.slice(0, 2).filter(function(v){ return v !== e[1]; })); } }
+        var walk = seq.every(function(v, i){ return !i || g.has(seq[i - 1], v); }), es = seq.slice(1).map(function(v, i){ var a = seq[i]; return a < v ? a + v : v + a; });
+        k = !walk ? 3 : seq.every(function(v, i){ return seq.indexOf(v) === i; }) ? 0 : es.every(function(x, i){ return es.indexOf(x) === i; }) ? 1 : 2;
+      } while ((k !== want || seq.length < 3) && guard++ < 200);
+      var pos = circle(g.V, 280, 200);
+      return Q('In the graph shown (edges ' + g.E.map(function(e){ return e[0] + e[1]; }).join(', ') + '), the sequence of vertices <b>' + seq.join(', ') + '</b> is…', CHO('Answer', WTP, k),
+        '<p>Walk: mỗi cặp đỉnh liên tiếp phải có cạnh. Trail: walk không lặp cạnh. Path: walk không lặp đỉnh. ' + ['Mọi đỉnh khác nhau nên là path.', 'Có đỉnh lặp nhưng không lặp cạnh nên là trail, không phải path.', 'Có cạnh bị đi lại nên chỉ là walk.', 'Có hai đỉnh liên tiếp không nối bằng cạnh nên không phải walk.'][k] + '</p>', {fig:'<div class="figs">' + G.graph(pos, g.E, {w:280, h:200}) + '</div>'});
+    },
+    function kruskalStep(r){
+      var g = randGraph(r, r.i(6, 7), r.i(4, 5)), ws = r.sample(range(1, 30), g.E.length), edges = g.E.map(function(e, i){ return [e[0], e[1], ws[i]]; }), K = kruskal(g.V, edges), pos = circle(g.V, 300, 220);
+      var fig = '<div class="figs">' + G.graph(pos, edges, {w:300, h:220}) + '</div>', name = function(e){ return e[0] + e[1] + ' (' + e[2] + ')'; }, list = edges.map(function(e){ return e[0] + e[1] + ' = ' + e[2]; }).join(', ');
+      var steps = K.sorted.slice(0, K.sorted.indexOf(K.chosen[K.chosen.length - 1]) + 1).map(function(e){ return name(e) + (K.chosen.indexOf(e) >= 0 ? ' chọn' : ' bỏ'); }).join('; ');
+      if (K.rej.length && r.f() < 0.5){ var first = K.rej[0];
+        return Q('Apply Kruskal’s algorithm to the weighted graph shown (edges: ' + list + '). Which is the <b>first edge to be rejected</b> because it would form a cycle?', mc(r, name(first), r.shuffle(edges.filter(function(e){ return e !== first; })).slice(0, 6).map(name)), '<p>Xét cạnh theo trọng số tăng dần: ' + steps + '.</p>', {fig:fig}); }
+      if (r.f() < 0.5) return Q('Apply Kruskal’s algorithm to the weighted graph shown (edges: ' + list + '). What is the total weight of the minimum spanning tree?', N('Answer', K.total), '<p>' + steps + '. Tổng = ' + K.total + '.</p>', {fig:fig, keep:true});
+      var kk = r.i(3, Math.min(5, K.chosen.length)), e3 = K.chosen[kk - 1];
+      return Q('Apply Kruskal’s algorithm to the weighted graph shown (edges: ' + list + '). Which edge is the <b>' + ['', 'first', 'second', 'third', 'fourth', 'fifth'][kk] + ' edge added</b> to the tree?', mc(r, name(e3), r.shuffle(edges.filter(function(e){ return e !== e3; })).slice(0, 6).map(name)), '<p>' + steps + '.</p>', {fig:fig});
+    },
+    function bstSearch(r){
+      var vals = r.sample(range(10, 99), r.i(9, 11)), t = {}, root = vals[0], depth = {}, par = {}; t[root] = [null, null]; depth[root] = 0;
+      vals.slice(1).forEach(function(v){ var n = root; for (;;){ var i = v < n ? 0 : 1; if (t[n][i] == null){ t[n][i] = v; t[v] = [null, null]; depth[v] = depth[n] + 1; par[v] = n; break; } n = t[n][i]; } });
+      var x = r.pick(vals.slice(3)), askP = r.f() < 0.4, path = [], n = root; while (n !== x){ path.push(n); n = x < n ? t[n][0] : t[n][1]; } path.push(x);
+      if (askP) return Q('Insert ' + vals.join(', ') + ' (in this order) into a binary search tree. What is the parent of ' + x + '?', N('Answer', par[x]), '<p>Đường đi từ gốc: ' + path.join(' → ') + '. Cha của ' + x + ' là ' + par[x] + '.</p>' + G.tree(t, root), {wrongs:dedupe([root, path[Math.max(0, path.length - 3)], t[x][0] || vals[1], vals[vals.indexOf(x) - 1]], par[x])});
+      return Q('Insert ' + vals.join(', ') + ' (in this order) into a binary search tree. How many comparisons are needed to find ' + x + ' (counting the comparison with ' + x + ' itself)?', N('Answer', depth[x] + 1), '<p>So sánh lần lượt: ' + path.join(', ') + ' (' + path.length + ' lần).</p>' + G.tree(t, root), {wrongs:dedupe([depth[x], depth[x] + 2, vals.indexOf(x) + 1, Math.ceil(Math.log2(vals.length))], depth[x] + 1)});
+    },
+    function adjWalks(r){
+      var A, deg; do { A = range(1, 5).map(function(){ return [0, 0, 0, 0, 0]; }); for (var i = 0; i < 5; i++) for (var j = i + 1; j < 5; j++) if (r.f() < 0.5) A[i][j] = A[j][i] = 1; deg = A.map(function(row){ return row.reduce(function(s, v){ return s + v; }, 0); }); } while (deg.some(function(d){ return d === 0; }));
+      var A2 = matMul(A, A), A3 = matMul(A2, A), a = r.i(0, 4), b = r.i(0, 4), v = r.i(0, 2);
+      if (v === 0) return Q('A graph with vertices v₁, …, v₅ has adjacency matrix ' + matHTML(A) + '. How many walks of length 3 are there from v' + sub(a + 1) + ' to v' + sub(b + 1) + '?', N('Answer', A3[a][b]), '<p>A² = ' + matHTML(A2) + ', A³ = ' + matHTML(A3) + '. Phần tử (' + (a + 1) + ', ' + (b + 1) + ') = ' + A3[a][b] + '.</p>', {wrongs:dedupe([A2[a][b], A3[a][b] + 1, A[a][b] * 3, A3[b][a] + 2], A3[a][b])});
+      if (v === 1) return Q('A graph has adjacency matrix ' + matHTML(A) + '. How many edges does it have?', N('Answer', deg.reduce(function(s, d){ return s + d; }, 0) / 2), '<p>Tổng các phần tử = tổng bậc = ' + deg.reduce(function(s, d){ return s + d; }, 0) + '; chia 2 (mỗi cạnh được đếm hai lần): ' + (deg.reduce(function(s, d){ return s + d; }, 0) / 2) + '.</p>', {wrongs:dedupe([deg.reduce(function(s, d){ return s + d; }, 0), deg.reduce(function(s, d){ return s + d; }, 0) / 2 + 1, 10, Math.max.apply(null, deg)], deg.reduce(function(s, d){ return s + d; }, 0) / 2)});
+      return Q('A graph has adjacency matrix A = ' + matHTML(A) + '. What is the entry (A²)' + sub(a + 1) + sub(a + 1) + ', and what does it count?', mc(r, A2[a][a] + ' = the degree of v' + sub(a + 1), [(A2[a][a] + 1) + ' = the degree of v' + sub(a + 1), A2[a][a] + ' = the number of edges in the graph', (A2[a][a] * 2) + ' = walks of length 2 from v' + sub(a + 1) + ' to itself', '0 = a simple graph has no loops']), '<p>(A²)ᵢᵢ đếm số walk độ dài 2 đi từ vᵢ về vᵢ, tức là đi sang một đỉnh kề rồi quay lại, bằng bậc của vᵢ = ' + A2[a][a] + '.</p>');
+    }
+  ];
+
+  /* ---- 10. Algorithms ---- */
+  var TM2 = {'s0,0':['s0', '1', 1], 's0,1':['s0', '0', 1], 's0,B':['s1', '1', -1], 's1,0':['s1', '0', -1], 's1,1':['s1', '1', -1], 's1,B':['s2', 'B', 1]};
+  var TOF = [['6n² + 3n + 17', 'O(n²)'], ['2n + 1', 'O(n)'], ['n³ + 100n² + 5', 'O(n³)'], ['5 log₂ n + 12', 'O(log n)'], ['2ⁿ + n⁵', 'O(2ⁿ)'], ['n log₂ n + 4n', 'O(n log n)'], ['n! + 2ⁿ', 'O(n!)'], ['500', 'O(1)'], ['(n + 1)(n − 1)', 'O(n²)'], ['n(n + 1)/2', 'O(n²)'], ['n² + n', 'O(n²)']];
+  var OLAB = ['O(1)', 'O(log n)', 'O(n)', 'O(n log n)', 'O(n²)', 'O(n³)', 'O(2ⁿ)', 'O(n!)'];
+  var H10 = [
+    function opCount(r){
+      var rr = r.i(3, 9), cc = r.i(2, 8);
+      if (r.f() < 0.6){ var A = r.f() < 0.5, src = A ? 'Grandsum ← 0\nFOR i = 1 TO ' + rr + '\n  Sum(i) ← 0\n  FOR j = 1 TO ' + cc + '\n    Sum(i) ← Sum(i) + a(i,j)\n    Grandsum ← Grandsum + a(i,j)\n  NEXT j\nNEXT i' : 'Grandsum ← 0\nFOR i = 1 TO ' + rr + '\n  Sum(i) ← 0\n  FOR j = 1 TO ' + cc + '\n    Sum(i) ← Sum(i) + a(i,j)\n  NEXT j\n  Grandsum ← Grandsum + Sum(i)\nNEXT i', ans = A ? 2 * rr * cc : rr * cc + rr;
+        return Q('How many additions does this algorithm perform?' + code(src), N('Answer', ans), '<p>' + (A ? 'Cả hai phép cộng nằm trong vòng trong, chạy ' + rr + ' × ' + cc + ' = ' + (rr * cc) + ' lần: 2 × ' + (rr * cc) + ' = ' + ans : 'Phép cộng vào Sum chạy ' + rr + ' × ' + cc + ' = ' + (rr * cc) + ' lần, phép cộng vào Grandsum chạy ' + rr + ' lần: ' + ans) + '.</p>', {wrongs:dedupe([A ? rr * cc + rr : 2 * rr * cc, rr * cc, rr + cc, 2 * rr * cc + rr], ans)}); }
+      var n = r.i(20, 120), B = r.f() < 0.5, src2 = B ? 'factor ← 100/70\nFOR i = 1 TO n\n  X(i) ← X(i) * factor\nNEXT i' : 'total ← 70\nFOR i = 1 TO n\n  X(i) ← X(i) * 100/total\nNEXT i', ans2 = B ? n + 1 : 2 * n;
+      return Q('For n = ' + n + ', how many multiplications and divisions does this algorithm perform in total?' + code(src2), N('Answer', ans2), '<p>' + (B ? 'Một phép chia trước vòng lặp, một phép nhân mỗi vòng: T(n) = n + 1 = ' + ans2 : 'Mỗi vòng có một phép nhân và một phép chia: T(n) = 2n = ' + ans2) + '.</p>', {wrongs:dedupe([B ? 2 * n : n + 1, n, n + 2, 2 * n + 1], ans2)});
+    },
+    function tsp(r){
+      var n = r.i(5, 9), v = r.f() < 0.5;
+      if (v) return Q('A salesman must visit ' + n + ' cities, every pair joined by a road (a complete graph), starting and finishing at city A and visiting each other city exactly once. How many different routes must a brute-force algorithm check?', N('Answer', fact(n - 1)), '<p>Từ A có ' + (n - 1) + ' lựa chọn, rồi ' + (n - 2) + ', …: (' + n + ' − 1)! = ' + fact(n - 1) + ' tuyến.</p>', {wrongs:dedupe([fact(n), fact(n - 2), n * (n - 1) / 2, Math.pow(2, n)], fact(n - 1))});
+      return Q('For the travelling salesman problem with ' + n + ' cities, each of the (n − 1)! routes needs n additions to find its length. How many additions does the brute-force algorithm perform in total?', N('Answer', fact(n)), '<p>(' + n + ' − 1)! × ' + n + ' = ' + n + '! = ' + fact(n) + '.</p>', {wrongs:dedupe([fact(n - 1), fact(n + 1), n * n, fact(n - 1) + n], fact(n))});
+    },
+    function magnitude(r){
+      var a = r.i(11, 99) / 10, b = r.i(11, 99) / 10, ea = r.i(2, 7), eb = r.i(-2, ea - 2), X = a * Math.pow(10, ea), Y = b * Math.pow(10, eb), ratio = X / Y, k = 0; while (ratio >= Math.pow(10, k + 1) * (1 - 1e-12)) k++;
+      var show = function(v, e){ return e >= 0 ? String(+(v * Math.pow(10, e)).toFixed(6)) : (v * Math.pow(10, e)).toFixed(-e + 1); };
+      return Q('Using the definition in the notes (two values have the same order of magnitude when the ratio of the larger to the smaller is less than 10 : 1), by how many orders of magnitude is ' + show(a, ea) + ' bigger than ' + show(b, eb) + '?', N('Answer', k), '<p>Tỉ số ' + show(a, ea) + ' : ' + show(b, eb) + ' ≈ ' + trim(ratio, 2) + ', nằm giữa 10' + sup(k) + ' và 10' + sup(k + 1) + ', nên lớn hơn ' + k + ' bậc.</p>', {wrongs:dedupe([k + 1, k - 1 < 0 ? k + 2 : k - 1, ea - eb + 1, ea], k)});
+    },
+    function bigOT(r){ var t = r.pick(TOF); return Q('An algorithm has time complexity T(n) = ' + t[0] + '. What is its order (big O)?', mc(r, t[1], r.shuffle(OLAB.filter(function(x){ return x !== t[1]; }))), '<p>Giữ số hạng tăng nhanh nhất khi n lớn và bỏ hằng số: ' + t[1] + '. Thứ tự: 1 &lt; log n &lt; n &lt; n log n &lt; n² &lt; n³ &lt; 2ⁿ &lt; n!.</p>'); },
+    function binSearch(r){
+      var n = r.i(13, 21), list = r.sample(range(2, 99), n).sort(byNum), x, seen, g = 0;
+      do { x = r.pick(list); var lo = 1, hi = n; seen = [];
+        while (lo <= hi){ var mid = Math.floor((lo + hi) / 2); seen.push(list[mid - 1]); if (list[mid - 1] === x) break; if (x < list[mid - 1]) hi = mid - 1; else lo = mid + 1; } } while (seen.length < 3 && g++ < 100);
+      if (r.f() < 0.5) return Q('Binary search for ' + x + ' in the sorted list ' + list.join(', ') + ' (positions 1 to ' + n + ', mid = ⌊(low + high)/2⌋). How many comparisons are made, including the one that finds ' + x + '?', N('Answer', seen.length), '<p>Các phần tử được so sánh: ' + seen.join(', ') + ' (' + seen.length + ' lần).</p>', {wrongs:dedupe([seen.length + 1, seen.length - 1 || 5, list.indexOf(x) + 1, Math.floor(Math.log2(n)) + 2], seen.length)});
+      var alt = function(){ var l = 1, h = n, s = []; while (l <= h){ var md = Math.ceil((l + h) / 2); s.push(list[md - 1]); if (list[md - 1] === x) break; if (x < list[md - 1]) h = md - 1; else l = md + 1; } return s.join(', '); };
+      return Q('Binary search for ' + x + ' in the sorted list ' + list.join(', ') + ' (positions 1 to ' + n + ', mid = ⌊(low + high)/2⌋). Which elements are compared with ' + x + ', in order?', mc(r, seen.join(', '), dedupe([alt(), list.slice(0, list.indexOf(x) + 1).slice(-seen.length).join(', '), seen.slice().reverse().join(', '), seen.slice(1).join(', ')], seen.join(', '))), '<p>Mỗi bước lấy phần tử giữa rồi bỏ một nửa danh sách: ' + seen.join(', ') + '.</p>');
+    },
+    function turing2(r){
+      var len = r.i(3, 5), s = ''; for (var i = 0; i < len; i++) s += r.pick(['0', '1']);
+      var tape = ('BB' + s + 'BBB').split(''), pos = 2, st = 's0', moves = 0;
+      for (var k = 0; k < 100; k++){ var rule = TM2[st + ',' + tape[pos]]; if (!rule) break; tape[pos] = rule[1]; st = rule[0]; pos += rule[2]; moves++; }
+      var core = function(t){ return t.replace(/^B+|B+$/g, ''); }, out = core(tape.join('')), rules = '(s0,0,s0,1,R), (s0,1,s0,0,R), (s0,B,s1,1,L), (s1,0,s1,0,L), (s1,1,s1,1,L), (s1,B,s2,B,R)';
+      if (r.f() < 0.5) return Q('Turing machine T has rules ' + rules + '. It starts in state s0 at the leftmost non-blank cell of <b>' + spaced('BB' + s + 'BB') + '</b>. How many moves does T make before it halts?', N('Answer', moves), '<p>Đi phải qua ' + len + ' ô (đảo bit), gặp B: ghi 1, sang s1, đi trái ' + (len + 1) + ' bước tới B, rồi một bước phải vào s2 và dừng: ' + len + ' + 1 + ' + len + ' + 1 = ' + moves + ' bước.</p>', {wrongs:dedupe([moves - 1, moves + 1, len + 1, 2 * len], moves)});
+      var flip = s.replace(/[01]/g, function(c){ return c === '0' ? '1' : '0'; });
+      return Q('Turing machine T has rules ' + rules + '. It starts in state s0 at the leftmost non-blank cell of <b>' + spaced('BB' + s + 'BB') + '</b>. What is on the tape when it halts (ignoring blanks at either end)?', TAPE('Final tape', 'BB' + out + 'BB'), '<p>s0 đảo từng bit khi đi sang phải, gặp ô trống thì ghi 1 và chuyển s1; s1 chỉ đi trái không đổi gì; tới ô trống thì sang s2 và dừng. Kết quả: ' + spaced(out) + '.</p>', {mc:spaced(out), wrongs:dedupe([spaced(flip), spaced(s + '1'), spaced(flip + '0'), spaced('1' + flip)], spaced(out))});
+    }
+  ];
+  var M10b = function oMatch2(r){
+    var items, guard = 0; do { items = r.sample(TOF, 4); } while (!distinct(items.map(function(x){ return x[1]; })) && guard++ < 50);
+    var extra = r.pick(OLAB.filter(function(l){ return !items.some(function(x){ return x[1] === l; }); }));
+    return Q('Match each time complexity function with its order.', match(r, items.map(function(x){ return ['T(n) = ' + x[0], x[1]]; }), [extra]), '<p>' + items.map(function(x){ return x[0] + ' → ' + x[1]; }).join('; ') + '.</p>');
+  };
+
+  /* ---- 11. Data and statistics ---- */
+  var DTYPES = [['Number of students in a class', 'Discrete'], ['Number of errors in a program', 'Discrete'], ['Shirt collar size (15, 15½, 16, …)', 'Discrete'], ['Height of a student', 'Continuous'], ['Temperature of a laptop component', 'Continuous'], ['Time taken to run a program', 'Continuous'], ['Political party of an MP', 'Categorical'], ['Marital status', 'Categorical'], ['Rating of a lecture: Boring / OK / Interesting', 'Ranked'], ['Difficulty: Easy / OK / Hard', 'Ranked']];
+  var H11 = [
+    function groupedSD(r){
+      var w = r.pick([5, 10]), lo = r.i(1, 4) * 10, rows = [], sf = 0, sfx = 0, sfx2 = 0;
+      for (var i = 0; i < 5; i++){ var a = lo + i * w, b = a + w, mk = (a + b) / 2, f = r.i(2, 15); rows.push([a + '–' + b, mk, f]); sf += f; sfx += f * mk; sfx2 += f * mk * mk; }
+      var mean = sfx / sf, sd = Math.sqrt(sfx2 / sf - mean * mean);
+      return Q('Estimate the standard deviation of the grouped data (use class mid-points, divide by n, 2 decimal places).<div class="scroll"><table class="grid mini"><tr><th>Class</th>' + rows.map(function(x){ return '<td>' + x[0] + '</td>'; }).join('') + '</tr><tr><th>Frequency</th>' + rows.map(function(x){ return '<td>' + x[2] + '</td>'; }).join('') + '</tr></table></div>', N('σ =', +sd.toFixed(2), f2(sd), {tol:0.011}),
+        '<p>Mid-points ' + rows.map(function(x){ return x[1]; }).join(', ') + '. Σf = ' + sf + ', Σfx = ' + sfx + ', Σfx² = ' + sfx2 + '. x̄ = ' + f3(mean) + '. σ = √(Σfx²/Σf − x̄²) = √(' + f3(sfx2 / sf) + ' − ' + f3(mean * mean) + ') ≈ ' + f2(sd) + '.</p>', {wrongs:dedupe([f2(sd * Math.sqrt(sf / (sf - 1))), f2(sd * sd), f2(Math.sqrt(sfx2 / sf)), f2(mean)], f2(sd))});
+    },
+    function freqTable(r){
+      var x0 = r.i(0, 3), xs = range(x0, x0 + 5), fs = xs.map(function(){ return r.i(1, 9); }), n = fs.reduce(function(a, b){ return a + b; }, 0), data = [];
+      xs.forEach(function(x, i){ for (var k = 0; k < fs[i]; k++) data.push(x); });
+      var st = stats(data), ask = r.f() < 0.5 ? 'median' : 'mean', ans = st[ask];
+      var tbl = '<div class="scroll"><table class="grid mini"><tr><th>x</th>' + xs.map(function(x){ return '<td>' + x + '</td>'; }).join('') + '</tr><tr><th>f</th>' + fs.map(function(f){ return '<td>' + f + '</td>'; }).join('') + '</tr></table></div>';
+      var wr = ask === 'median' ? [xs[2] + 0.5 === ans ? xs[3] : xs[2] + 0.5, st.mean, xs[fs.indexOf(Math.max.apply(null, fs))], ans + 1] : [st.median, xs.reduce(function(a, b){ return a + b; }, 0) / 6, st.sum / 6, st.mean + 1];
+      return Q('The frequency table shows the number of devices (x) owned by ' + n + ' students. Find the <b>' + ask + '</b>' + (ask === 'mean' ? ' to 2 decimal places' : '') + '.' + tbl, N('Answer', ask === 'mean' ? +st.mean.toFixed(2) : ans, ask === 'mean' ? f2(st.mean) : trim(ans, 2), {tol:ask === 'mean' ? 0.006 : 1e-9}),
+        '<p>' + (ask === 'mean' ? 'Σfx = ' + st.sum + ', Σf = ' + n + ', mean = ' + f2(st.mean) : 'n = ' + n + ', median là giá trị thứ ' + (n % 2 ? (n + 1) / 2 : (n / 2) + ' và ' + (n / 2 + 1)) + ' theo tần số tích lũy: ' + trim(ans, 2)) + '.</p>', {wrongs:dedupe(wr.map(function(v){ return ask === 'mean' ? f2(v) : trim(v, 2); }), ask === 'mean' ? f2(st.mean) : trim(ans, 2))});
+    },
+    function combinedMean(r){
+      if (r.f() < 0.5){ var n1 = r.i(10, 40), n2 = r.i(10, 40), m1 = r.i(40, 80), m2 = r.i(40, 80), cm = (n1 * m1 + n2 * m2) / (n1 + n2);
+        return Q('Group A (' + n1 + ' students) has a mean mark of ' + m1 + '; group B (' + n2 + ' students) has a mean mark of ' + m2 + '. Find the mean mark of all ' + (n1 + n2) + ' students to 2 decimal places.', N('Mean', +cm.toFixed(2), f2(cm), {tol:0.006}), '<p>Tổng điểm = ' + n1 + ' × ' + m1 + ' + ' + n2 + ' × ' + m2 + ' = ' + (n1 * m1 + n2 * m2) + '; chia ' + (n1 + n2) + ': ' + f2(cm) + '.</p>', {wrongs:dedupe([f2((m1 + m2) / 2), f2((n1 * m2 + n2 * m1) / (n1 + n2)), f2((n1 * m1 + n2 * m2) / 2), f2(cm + 1)], f2(cm))}); }
+      var n = r.i(5, 12), mo = r.i(20, 60), mn = mo + r.pick([-3, -2, 2, 3, 4]), x = (n + 1) * mn - n * mo;
+      return Q('The mean of ' + n + ' numbers is ' + mo + '. When one more number is added, the mean becomes ' + mn + '. What is the new number?', N('Answer', x), '<p>Tổng cũ ' + n + ' × ' + mo + ' = ' + (n * mo) + ', tổng mới ' + (n + 1) + ' × ' + mn + ' = ' + ((n + 1) * mn) + '. Số mới = ' + x + '.</p>', {wrongs:dedupe([mn + (mn - mo), n * mn - n * mo, (n + 1) * mn - (n + 1) * mo, mn], x)});
+    },
+    function summarySD(r){
+      var n = r.i(6, 10), data = range(1, n).map(function(){ return r.i(2, 30); }), sx = data.reduce(function(a, b){ return a + b; }, 0), sx2 = data.reduce(function(a, b){ return a + b * b; }, 0), mean = sx / n, sd = Math.sqrt(sx2 / n - mean * mean);
+      return Q('For a set of n = ' + n + ' values, Σx = ' + sx + ' and Σx² = ' + sx2 + '. Find the standard deviation σ (divide by n) to 2 decimal places.', N('σ =', +sd.toFixed(2), f2(sd), {tol:0.011}), '<p>x̄ = ' + sx + '/' + n + ' = ' + f3(mean) + '. σ = √(Σx²/n − x̄²) = √(' + f3(sx2 / n) + ' − ' + f3(mean * mean) + ') ≈ ' + f2(sd) + '.</p>',
+        {wrongs:dedupe([f2(sd * Math.sqrt(n / (n - 1))), f2(sd * sd), f2(Math.sqrt(sx2 / n) - mean), f2(Math.sqrt(sx2) / n)], f2(sd))});
+    }
+  ];
+  var M11b = function typeMatch(r){
+    var types = ['Discrete', 'Continuous', 'Categorical', 'Ranked'], items = types.map(function(t){ return r.pick(DTYPES.filter(function(d){ return d[1] === t; })); });
+    return Q('Match each variable with its type of data.', match(r, r.shuffle(items), []), '<p>Discrete: có khoảng trống giữa các giá trị (đếm được). Continuous: mọi giá trị trong khoảng đều có thể (đo). Categorical: nhóm không thứ tự. Ranked: nhóm có thứ tự. ' + items.map(function(x){ return x[0] + ' → ' + x[1]; }).join('; ') + '.</p>');
+  };
+
+  /* ---- 12. Probability ---- */
+  var H12 = [
+    function condTable(r){
+      var a = r.i(15, 60), b = r.i(5, 30), c = r.i(5, 30), d = r.i(5, 30), T = a + b + c + d, v = r.f() < 0.5;
+      var tbl = '<div class="scroll"><table class="grid mini"><tr><th></th><th>Passed</th><th>Failed</th></tr><tr><th>Attended most lectures</th><td>' + a + '</td><td>' + b + '</td></tr><tr><th>Did not</th><td>' + c + '</td><td>' + d + '</td></tr></table></div>';
+      var num = a, den = v ? a + b : a + c;
+      return Q('The table shows ' + T + ' students. A student is chosen at random. Find ' + (v ? 'P(passed | attended most lectures)' : 'P(attended most lectures | passed)') + '.' + tbl, N('P =', num / den, frac(num, den), {tol:num / den * 0.002}),
+        '<p>Điều kiện "' + (v ? 'attended' : 'passed') + '' + '" thu hẹp không gian mẫu còn ' + den + ' học sinh; trong đó ' + num + ' thỏa. P = ' + num + '/' + den + ' = ' + frac(num, den) + '.</p>', {wrongs:dedupe([frac(a, T), frac(a, v ? a + c : a + b), frac(den, T), frac(v ? b : c, den)], frac(num, den))});
+    },
+    function noReplace(r){
+      var N0 = r.i(12, 25), D = r.i(3, 6), v = r.i(0, 2), k = 3, all = D * (D - 1) * (D - 2) / (N0 * (N0 - 1) * (N0 - 2)), G0 = N0 - D, none = G0 * (G0 - 1) * (G0 - 2) / (N0 * (N0 - 1) * (N0 - 2));
+      var intro = 'In a batch of ' + N0 + ' computers, ' + D + ' are defective. Three are chosen at random without replacement. ';
+      if (v === 0) return Q(intro + 'Find the probability that all three are defective.', N('P =', all, frac(D * (D - 1) * (D - 2), N0 * (N0 - 1) * (N0 - 2)), {tol:all * 0.002}), '<p>' + D + '/' + N0 + ' × ' + (D - 1) + '/' + (N0 - 1) + ' × ' + (D - 2) + '/' + (N0 - 2) + ' = ' + frac(D * (D - 1) * (D - 2), N0 * (N0 - 1) * (N0 - 2)) + '.</p>', {wrongs:[frac(D * D * D, N0 * N0 * N0), frac(D, N0), frac(D * (D - 1), N0 * (N0 - 1)), frac(3 * D, N0 * 3 + 1)]});
+      var at = 1 - none;
+      if (v === 1) return Q(intro + 'Find the probability that at least one is defective, to 4 decimal places.', N('P =', +at.toFixed(4), fixed(at, 4), {tol:0.00051}), '<p>P(không chiếc nào hỏng) = ' + G0 + '/' + N0 + ' × ' + (G0 - 1) + '/' + (N0 - 1) + ' × ' + (G0 - 2) + '/' + (N0 - 2) + ' ≈ ' + fixed(none, 4) + '. P(ít nhất một) = 1 − ' + fixed(none, 4) + ' = ' + fixed(at, 4) + '.</p>', {wrongs:dedupe([fixed(none, 4), fixed(1 - Math.pow(G0 / N0, 3), 4), fixed(3 * D / N0, 4), fixed(D / N0, 4)], fixed(at, 4))});
+      var one = 3 * D * G0 * (G0 - 1) / (N0 * (N0 - 1) * (N0 - 2));
+      return Q(intro + 'Find the probability that exactly one is defective, to 4 decimal places.', N('P =', +one.toFixed(4), fixed(one, 4), {tol:0.00051}), '<p>Một thứ tự cụ thể (hỏng, tốt, tốt): ' + D + '/' + N0 + ' × ' + G0 + '/' + (N0 - 1) + ' × ' + (G0 - 1) + '/' + (N0 - 2) + '. Có 3 vị trí cho chiếc hỏng, nhân 3: ' + fixed(one, 4) + '.</p>', {wrongs:dedupe([fixed(one / 3, 4), fixed(3 * (D / N0) * Math.pow(G0 / N0, 2), 4), fixed(D / N0, 4), fixed(1 - none, 4)], fixed(one, 4))});
+    },
+    function atLeast(r){
+      var p = r.i(5, 40) / 100, n = r.i(3, 10), ans = 1 - Math.pow(1 - p, n);
+      return Q('Each independent test of a component fails with probability ' + p + '. Over ' + n + ' tests, find the probability of at least one failure, to 4 decimal places.', N('P =', +ans.toFixed(4), fixed(ans, 4), {tol:0.00051}), '<p>P(không lần nào hỏng) = (1 − ' + p + ')' + sup(n) + ' ≈ ' + fixed(Math.pow(1 - p, n), 4) + '. P(ít nhất một) = 1 − ' + fixed(Math.pow(1 - p, n), 4) + ' = ' + fixed(ans, 4) + '.</p>',
+        {wrongs:dedupe([fixed(Math.min(n * p, 0.9999), 4), fixed(Math.pow(p, n), 4), fixed(1 - Math.pow(p, n), 4), fixed(Math.pow(1 - p, n), 4)], fixed(ans, 4))});
+    },
+    function bayes(r){
+      var a = r.pick([40, 55, 60, 65, 70, 75]) / 100, d1 = r.i(1, 8) / 100, d2 = r.i(2, 10) / 100, pd = a * d1 + (1 - a) * d2, post = a * d1 / pd, askPost = r.f() < 0.55;
+      var intro = 'Machine A makes ' + Math.round(a * 100) + '% of the chips in a factory and machine B the rest. ' + Math.round(d1 * 100) + '% of chips from A and ' + Math.round(d2 * 100) + '% of chips from B are faulty. ';
+      if (!askPost) return Q(intro + 'A chip is chosen at random. Find the probability that it is faulty, to 4 decimal places.', N('P =', +pd.toFixed(4), fixed(pd, 4), {tol:0.00051}), '<p>P(F) = P(A)P(F|A) + P(B)P(F|B) = ' + a + ' × ' + d1 + ' + ' + fixed(1 - a, 2) + ' × ' + d2 + ' = ' + fixed(pd, 4) + '.</p>', {wrongs:dedupe([fixed(d1 + d2, 4), fixed((d1 + d2) / 2, 4), fixed(a * d1, 4), fixed(a * d1 * (1 - a) * d2 * 100, 4)], fixed(pd, 4))});
+      return Q(intro + 'A chip is found to be faulty. Find the probability that it was made by machine A, to 4 decimal places.', N('P =', +post.toFixed(4), fixed(post, 4), {tol:0.00051}), '<p>P(F) = ' + a + ' × ' + d1 + ' + ' + fixed(1 - a, 2) + ' × ' + d2 + ' = ' + fixed(pd, 4) + '. P(A|F) = P(F|A)P(A)/P(F) = ' + fixed(a * d1, 4) + '/' + fixed(pd, 4) + ' ≈ ' + fixed(post, 4) + '.</p>', {wrongs:dedupe([fixed(a * d1, 4), fixed(d1, 4), fixed(a, 4), fixed(d1 / (d1 + d2), 4)], fixed(post, 4))});
+    },
+    function countHard(r){
+      if (r.f() < 0.5){ var n = r.i(30, 49), k = r.i(4, 6), c = nCr(n, k);
+        return Q('A lottery draws ' + k + ' different numbers from 1 to ' + n + '; order does not matter. How many different tickets are possible?', N('Answer', c), '<p>' + sup(n) + 'C' + sub(k) + ' = ' + n + '!/(' + k + '! × ' + (n - k) + '!) = ' + c + '. Xác suất trúng với một vé là 1/' + c + '.</p>', {wrongs:dedupe([nPr(n, k), Math.pow(n, k), nCr(n, k - 1), nCr(n - 1, k)], c)}); }
+      var mn = r.i(5, 9), wn = r.i(4, 8), a = r.i(2, 3), b = r.i(2, 3), ans = nCr(mn, a) * nCr(wn, b);
+      return Q('A team of ' + (a + b) + ' is chosen from ' + mn + ' men and ' + wn + ' women. In how many ways can the team have exactly ' + a + ' men and ' + b + ' women?', N('Answer', ans), '<p>Chọn nam: ' + sup(mn) + 'C' + sub(a) + ' = ' + nCr(mn, a) + '; chọn nữ: ' + sup(wn) + 'C' + sub(b) + ' = ' + nCr(wn, b) + '. Quy tắc nhân: ' + ans + '.</p>', {wrongs:dedupe([nCr(mn, a) + nCr(wn, b), nCr(mn + wn, a + b), nPr(mn, a) * nPr(wn, b), nCr(mn, b) * nCr(wn, a)], ans)});
+    },
+    function gameEV(r){
+      var cost = r.pick([1, 2, 3, 5]), w6 = r.i(5, 15), w5 = r.i(1, 6), ev = (w6 + w5) / 6 - cost;
+      return Q('It costs £' + cost + ' to play a game. A fair die is rolled: a 6 wins £' + w6 + ', a 5 wins £' + w5 + ', anything else wins nothing. Find the expected profit per game in £ (negative for a loss), to 2 decimal places.', N('£', +ev.toFixed(2), f2(ev), {tol:0.006}), '<p>E(tiền thắng) = ' + w6 + '/6 + ' + w5 + '/6 = ' + f2((w6 + w5) / 6) + '. Trừ phí ' + cost + ': ' + f2(ev) + '.</p>', {wrongs:dedupe([f2((w6 + w5) / 6), f2((w6 + w5) / 2 - cost), f2((w6 + w5 - cost) / 6), f2(-ev)], f2(ev))});
+    }
+  ];
+  var HARD = [null, H1, H2, H3, H4, H5, H6, H7, H8, H9, H10, H11, H12];
+
+  M10.match2 = M10b; M11.match2 = M11b;
   var GENS = [null, G1, G2, G3, G4, G5, G6, G7, G8, G9, G10, G11, G12];
-  var SPECIAL = [null, M1, M2, M3, M4, M5, M6, {}, M8, M9, M10, M11, M12];
+  var SPECIAL = [null, M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12];
+  // final first: it is the paper still to come
   var PLAN = {
-    cw1:{name:'Coursework 1', weight:40, minutes:120, chs:{1:3, 2:3, 3:3, 4:3, 5:3}, match:4, multi:3},
-    cw2:{name:'Coursework 2', weight:60, minutes:120, chs:{6:2, 7:1, 8:2, 9:3, 10:2, 11:2, 12:3}, match:4, multi:3}
+    final:{name:'Coursework 2 (cuối kỳ)', short:'Cuối kỳ', weight:60, minutes:60, count:20, opts:5, hard:0.7, typed:0.7, chs:{1:2, 2:2, 3:2, 4:2, 5:2, 6:2, 7:1, 8:2, 9:3, 10:2, 11:2, 12:3}, match:5, multi:4},
+    cw1:{name:'Coursework 1', short:'Coursework 1', weight:40, minutes:120, count:15, opts:4, hard:0, typed:0.6, chs:{1:3, 2:3, 3:3, 4:3, 5:3}, match:4, multi:3}
   };
   var COUNT = 15, cache = {};
-  function ids(){ var out = []; Object.keys(PLAN).forEach(function(t){ for (var i = 1; i <= COUNT; i++) out.push(t + '-' + i); }); return out; }
+  function ids(){ var out = []; Object.keys(PLAN).forEach(function(t){ for (var i = 1; i <= PLAN[t].count; i++) out.push(t + '-' + i); }); return out; }
   function get(id){
     if (cache[id]) return cache[id];
-    var mm = /^(cw1|cw2)-(\d+)$/.exec(id); if (!mm || +mm[2] < 1 || +mm[2] > COUNT) return null;
+    var mm = /^(cw1|final)-(\d+)$/.exec(id); if (!mm || +mm[2] < 1 || +mm[2] > PLAN[mm[1]].count) return null;
     var r = Rng(hash('math1179|' + id)), plan = PLAN[mm[1]], chs = Object.keys(plan.chs).map(Number).sort(byNum), qs = [];
+    OPTN = plan.opts;
     var matchChs = r.sample(chs.filter(function(c){ return SPECIAL[c].match; }), plan.match), multiChs = r.sample(chs.filter(function(c){ return SPECIAL[c].multi; }), plan.multi);
     chs.forEach(function(ch){
       var sp = SPECIAL[ch], list = [];
       if (matchChs.indexOf(ch) >= 0) list.push(sp.match2 && r.f() < 0.5 ? sp.match2 : sp.match);
       if (multiChs.indexOf(ch) >= 0) list.push(sp.multi);
       list = list.slice(0, plan.chs[ch]);
-      var regular = r.sample(GENS[ch], plan.chs[ch] - list.length);
-      list.concat(regular).forEach(function(g){ var q = g(r); q = toMC(r, q, r.f() < 0.6); q.ch = ch; qs.push(q); });
+      var rest = plan.chs[ch] - list.length, nh = Math.min(HARD[ch].length, Math.ceil(rest * plan.hard)), regular = (nh ? r.sample(HARD[ch], nh) : []).concat(r.sample(GENS[ch], rest - nh));
+      list.concat(regular).forEach(function(g){ var q = g(r); q = toMC(r, q, r.f() < plan.typed); q.ch = ch; qs.push(q); });
     });
+    OPTN = 4;
     qs.forEach(function(q, i){ q.no = i + 1; q.part.id = id + '-q' + i; });
-    return (cache[id] = {id:id, kind:mm[1], n:+mm[2], plan:plan, title:plan.name + ' · Đề ' + mm[2], chapters:chs, qs:qs, minutes:plan.minutes});
+    return (cache[id] = {id:id, kind:mm[1], n:+mm[2], plan:plan, title:plan.short + ' · Đề ' + mm[2], chapters:chs, qs:qs, minutes:plan.minutes});
   }
-  return {get:get, ids:ids, COUNT:COUNT, PLAN:PLAN};
+  return {get:get, ids:ids, COUNT:COUNT, PLAN:PLAN, _dbg:{HARD:HARD, SPECIAL:SPECIAL, Rng:Rng, toMC:toMC, setOpt:function(n){ OPTN = n; }}};
 })();
 if (typeof module !== 'undefined') module.exports.EXAM = EXAM;
 /* ===== Exam UI: quiz-style attempt (one question per page), summary and review pages ===== */
@@ -1954,16 +2504,16 @@ var EXAMUI = (function(){
 
   /* ---------- list ---------- */
   function listHTML(){
-    var h = '<header class="chhead"><p class="eyebrow">Kiểm tra thử · ' + EXAM.ids().length + ' đề</p><h2>Bài kiểm tra</h2><p class="vi">Mô phỏng hai bài Coursework của MATH1179</p>';
-    h += '<p class="intro">Theo module handbook, môn có hai bài đánh giá, cả hai làm online trên Moodle: <b>Coursework 1</b> (40%) và <b>Coursework 2</b> (60%); qua môn khi tổng điểm từ 40 trở lên. Coursework 1 gồm 15 câu, làm trong 2 tiếng tại phòng lab, được dùng workbook, ghi chú và máy tính cầm tay, phạm vi Sets, Numbers, Algebra, Logic, Functions. Coursework 2 chưa có mô tả chính thức, nên các đề ở đây dựa trên những chủ đề còn lại và chỉ là dự đoán. Dạng câu giống mini quiz trên Moodle: chọn một đáp án, chọn tất cả đáp án đúng, điền số và ghép cặp.</p></header>';
+    var h = '<header class="chhead"><p class="eyebrow">Kiểm tra thử · ' + EXAM.ids().length + ' đề</p><h2>Bài kiểm tra</h2><p class="vi">Mô phỏng hai bài Coursework của MATH1179, ưu tiên bài cuối kỳ</p>';
+    h += '<p class="intro">Theo module handbook, môn có hai bài đánh giá, cả hai làm online trên Moodle: <b>Coursework 1</b> (40%) và <b>Coursework 2</b> (60%); qua môn khi tổng điểm từ 40 trở lên. Theo mô tả trên Moodle, <b>Coursework 2 có 25 câu, làm trong 1 giờ, chỉ được làm 1 lần</b>; được dùng Moodle, ghi chú và máy tính. Đề cuối kỳ thử ở đây gồm 25 câu phủ cả 12 chương và được làm khó hơn bộ đề Coursework 1 khoảng 20%, vì đề thật Coursework 1 khó hơn đề ôn tập cũ cỡ đó: khoảng 70% số câu là câu nhiều bước, trắc nghiệm có 5 phương án, phần lớn câu tính toán phải tự gõ đáp án, và trung bình chỉ có 2,4 phút cho mỗi câu. Bộ đề Coursework 1 (đã thi) vẫn để lại bên dưới để ôn phần 1. Dạng câu giống quiz trên Moodle: chọn một đáp án, chọn tất cả đáp án đúng, điền số và ghép cặp.</p></header>';
     Object.keys(EXAM.PLAN).forEach(function(k){
       var P = EXAM.PLAN[k], chs = Object.keys(P.chs).map(Number);
-      h += '<section class="xsec"><h3>' + P.name + ' <span class="xw">' + P.weight + '%</span></h3><p class="muted">' + (k === 'cw1' ? 'Phạm vi chính thức: ' : 'Phạm vi dự đoán: ') + chs.map(function(c){ return CH[c - 1].title; }).join(', ') + ' · 15 câu · ' + P.minutes + ' phút</p><div class="xlist">';
-      for (var i = 1; i <= EXAM.COUNT; i++){
+      h += '<section class="xsec"><h3>' + P.name + ' <span class="xw">' + P.weight + '%</span></h3><p class="muted">' + (k === 'cw1' ? 'Đã thi, dùng để ôn lại. Phạm vi: ' : 'Toàn bộ 12 chương: ') + chs.map(function(c){ return CH[c - 1].title; }).join(', ') + ' · ' + chs.reduce(function(s, c){ return s + P.chs[c]; }, 0) + ' câu · ' + P.minutes + ' phút</p><div class="xlist">';
+      for (var i = 1; i <= P.count; i++){
         var id = k + '-' + i, r = db[id] && rec(id), st = 'Chưa làm', cls = '';
         if (r && r.cur){ var l = r.cur.start + P.minutes * 60000 - Date.now(); st = l > 0 ? 'Đang làm · còn ' + hms(l) : 'Hết giờ, mở để nộp'; cls = ' run'; }
         else if (r && r.att.length){ var b = best(r); st = 'Cao nhất ' + f2(b) + ' / 100'; cls = b >= 40 ? ' pass' : ' low'; }
-        h += '<a class="xrow" href="#' + id + '"><span class="xico">' + ICON + '</span><span class="xname">' + P.name + ' · Đề ' + i + '</span><span class="xstat' + cls + '">' + st + '</span></a>';
+        h += '<a class="xrow" href="#' + id + '"><span class="xico">' + ICON + '</span><span class="xname">' + P.short + ' · Đề ' + i + '</span><span class="xstat' + cls + '">' + st + '</span></a>';
       }
       h += '</div></section>';
     });
@@ -1972,7 +2522,7 @@ var EXAMUI = (function(){
   function head(ex, sub){ return '<header class="chhead"><p class="eyebrow"><a href="#exams">Bài kiểm tra</a> › ' + ex.title + (sub ? ' › ' + sub : '') + '</p><h2>' + ex.title + (sub ? ': ' + sub : '') + '</h2></header>'; }
   function startHTML(ex, r){
     var cw1 = ex.kind === 'cw1';
-    var h = head(ex) + '<div class="xinfo"><p>Bài thử mô phỏng ' + ex.plan.name + ' (' + ex.plan.weight + '% điểm học phần). Phạm vi' + (cw1 ? '' : ' dự đoán') + ': ' + chList(ex) + '.</p><p>Gồm ' + ex.qs.length + ' câu, mỗi câu 1 điểm; câu ghép cặp được tính điểm từng phần. Điểm quy về thang 100, đạt từ 40.</p>' + (cw1 ? '<p>Như đề thật, bạn được dùng workbook, ghi chú và máy tính cầm tay.</p>' : '') + '<p><b>Giới hạn thời gian:</b> ' + (ex.minutes / 60) + ' giờ</p><p><b>Cách tính điểm:</b> Điểm cao nhất</p></div>';
+    var h = head(ex) + '<div class="xinfo"><p>Bài thử mô phỏng ' + ex.plan.name + ' (' + ex.plan.weight + '% điểm học phần). Phạm vi: ' + chList(ex) + '.</p><p>Gồm ' + ex.qs.length + ' câu, mỗi câu 1 điểm; câu ghép cặp được tính điểm từng phần. Điểm quy về thang 100, đạt từ 40.</p>' + (cw1 ? '<p>Như đề thật, bạn được dùng workbook, ghi chú và máy tính cầm tay.</p>' : '<p>Như đề thật: 1 giờ cho 25 câu, được dùng Moodle, ghi chú và máy tính. Đề thật chỉ cho làm 1 lần, nên hãy coi lần làm đầu tiên của mỗi đề là lần tính điểm và chỉ bấm bắt đầu khi đã có đủ 1 giờ liền.</p><p>Nhịp gợi ý: khoảng 2 phút 20 giây một câu. Câu nào quá 4 phút thì đánh dấu (Flag) rồi làm câu khác, cuối giờ mới quay lại.</p>') + '<p><b>Giới hạn thời gian:</b> ' + (ex.minutes / 60) + ' giờ</p><p><b>Cách tính điểm:</b> Điểm cao nhất</p></div>';
     if (r.att.length){
       h += '<h3 class="xh3">Tóm tắt các lần làm trước</h3><div class="scroll"><table class="xtable"><thead><tr><th>Lần</th><th>Trạng thái</th><th>Điểm / ' + f2(maxMarks(ex)) + '</th><th>Điểm / 100.00</th><th>Xem lại</th></tr></thead><tbody>';
       r.att.forEach(function(a, i){ h += '<tr><td>' + (i + 1) + '</td><td>Đã hoàn thành<br><span class="muted">Nộp lúc ' + when(a.end) + (a.auto ? ' (tự nộp khi hết giờ)' : '') + '</span></td><td class="num">' + f2(a.marks) + '</td><td class="num">' + f2(a.grade) + '</td><td><button type="button" class="linkbtn" data-x="review" data-i="' + i + '">Xem lại</button></td></tr>'; });
@@ -1989,14 +2539,14 @@ var EXAMUI = (function(){
       var opts = p.t === 'tf' ? [['T', 'True'], ['F', 'False']] : p.opts.map(function(o, j){ return [String(j), o]; });
       return '<fieldset class="xchoice"><legend>Chọn một:</legend>' + opts.map(function(o, j){
         var on = v === o[0], mark = lock ? (o[0] === String(p.a) ? ' right' : on ? ' wrong' : '') : '';
-        return '<label class="xradio' + (on ? ' on' : '') + mark + '"><input type="radio" name="xr-' + i + '" value="' + o[0] + '" data-qi="' + i + '"' + (on ? ' checked' : '') + dis + '><span class="xl">' + 'abcd'[j] + '.</span><span>' + (p.t === 'tf' ? o[1] : opt(p, o[1])) + '</span></label>';
+        return '<label class="xradio' + (on ? ' on' : '') + mark + '"><input type="radio" name="xr-' + i + '" value="' + o[0] + '" data-qi="' + i + '"' + (on ? ' checked' : '') + dis + '><span class="xl">' + 'abcdefgh'[j] + '.</span><span>' + (p.t === 'tf' ? o[1] : opt(p, o[1])) + '</span></label>';
       }).join('') + '</fieldset>';
     }
     if (p.t === 'multi'){
       var sel = String(v || '').split(',');
       return '<fieldset class="xchoice"><legend>Chọn một hoặc nhiều:</legend>' + p.opts.map(function(o, j){
         var on = sel.indexOf(String(j)) >= 0, right = p.a.indexOf(j) >= 0, mark = lock ? (right ? ' right' : on ? ' wrong' : '') : '';
-        return '<label class="xradio' + (on ? ' on' : '') + mark + '"><input type="checkbox" value="' + j + '" data-qi="' + i + '"' + (on ? ' checked' : '') + dis + '><span class="xl">' + 'abcd'[j] + '.</span><span>' + opt(p, o) + '</span></label>';
+        return '<label class="xradio' + (on ? ' on' : '') + mark + '"><input type="checkbox" value="' + j + '" data-qi="' + i + '"' + (on ? ' checked' : '') + dis + '><span class="xl">' + 'abcdefgh'[j] + '.</span><span>' + opt(p, o) + '</span></label>';
       }).join('') + '</fieldset>';
     }
     if (p.t === 'match'){
@@ -2139,7 +2689,7 @@ var EXAMUI = (function(){
   document.addEventListener('input', onAnswer);
   document.addEventListener('change', onAnswer);
   window.addEventListener('resize', setTop);
-  return {render:render, leave:function(){ stop(); curId = null; view = null; }, isRoute:function(h){ return /^exams$|^cw[12]-\d+$/.test(h); }};
+  return {render:render, leave:function(){ stop(); curId = null; view = null; }, isRoute:function(h){ return /^exams$|^(cw1|final)-\d+$/.test(h); }};
 })();
 /* ===== UI ===== */
 (function(){
@@ -2202,7 +2752,7 @@ var EXAMUI = (function(){
     return h + '</section>';
   }
   function tocHTML(cur){
-    return '<a href="#intro" class="toc-i' + (cur === 'intro' ? ' cur' : '') + '"' + (cur === 'intro' ? ' aria-current="page"' : '') + '><span class="tn">i</span><span class="tt">Giới thiệu</span><span class="tc"></span></a>' + CH.map(function(ch){ var t = chParts(ch).length, d = chDone(ch); return '<a href="#ch' + ch.no + '" class="toc-i' + (cur === 'ch' + ch.no ? ' cur' : '') + '"' + (cur === 'ch' + ch.no ? ' aria-current="page"' : '') + '><span class="tn">' + ch.no + '</span><span class="tt">' + ch.title + '</span><span class="tp"><i style="width:' + Math.round(100 * d / t) + '%"></i></span><span class="tc">' + d + '/' + t + '</span></a>'; }).join('') + '<a href="#exams" class="toc-i' + (EXAMUI.isRoute(cur) ? ' cur' : '') + '"' + (EXAMUI.isRoute(cur) ? ' aria-current="page"' : '') + '><span class="tn">✎</span><span class="tt">Bài kiểm tra</span><span class="tc">30 đề</span></a><a href="#formulae" class="toc-i' + (cur === 'formulae' ? ' cur' : '') + '"><span class="tn">ƒ</span><span class="tt">Formulae</span><span class="tc"></span></a>';
+    return '<a href="#intro" class="toc-i' + (cur === 'intro' ? ' cur' : '') + '"' + (cur === 'intro' ? ' aria-current="page"' : '') + '><span class="tn">i</span><span class="tt">Giới thiệu</span><span class="tc"></span></a>' + CH.map(function(ch){ var t = chParts(ch).length, d = chDone(ch); return '<a href="#ch' + ch.no + '" class="toc-i' + (cur === 'ch' + ch.no ? ' cur' : '') + '"' + (cur === 'ch' + ch.no ? ' aria-current="page"' : '') + '><span class="tn">' + ch.no + '</span><span class="tt">' + ch.title + '</span><span class="tp"><i style="width:' + Math.round(100 * d / t) + '%"></i></span><span class="tc">' + d + '/' + t + '</span></a>'; }).join('') + '<a href="#exams" class="toc-i' + (EXAMUI.isRoute(cur) ? ' cur' : '') + '"' + (EXAMUI.isRoute(cur) ? ' aria-current="page"' : '') + '><span class="tn">✎</span><span class="tt">Bài kiểm tra</span><span class="tc">' + EXAM.ids().length + ' đề</span></a><a href="#formulae" class="toc-i' + (cur === 'formulae' ? ' cur' : '') + '"><span class="tn">ƒ</span><span class="tt">Formulae</span><span class="tc"></span></a>';
   }
   function updateTotals(){
     var tot = 0, done = 0; CH.forEach(function(ch){ tot += chParts(ch).length; done += chDone(ch); });

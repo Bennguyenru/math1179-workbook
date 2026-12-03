@@ -29,16 +29,16 @@ var EXAMUI = (function(){
 
   /* ---------- list ---------- */
   function listHTML(){
-    var h = '<header class="chhead"><p class="eyebrow">Kiểm tra thử · ' + EXAM.ids().length + ' đề</p><h2>Bài kiểm tra</h2><p class="vi">Mô phỏng hai bài Coursework của MATH1179</p>';
-    h += '<p class="intro">Theo module handbook, môn có hai bài đánh giá, cả hai làm online trên Moodle: <b>Coursework 1</b> (40%) và <b>Coursework 2</b> (60%); qua môn khi tổng điểm từ 40 trở lên. Coursework 1 gồm 15 câu, làm trong 2 tiếng tại phòng lab, được dùng workbook, ghi chú và máy tính cầm tay, phạm vi Sets, Numbers, Algebra, Logic, Functions. Coursework 2 chưa có mô tả chính thức, nên các đề ở đây dựa trên những chủ đề còn lại và chỉ là dự đoán. Dạng câu giống mini quiz trên Moodle: chọn một đáp án, chọn tất cả đáp án đúng, điền số và ghép cặp.</p></header>';
+    var h = '<header class="chhead"><p class="eyebrow">Kiểm tra thử · ' + EXAM.ids().length + ' đề</p><h2>Bài kiểm tra</h2><p class="vi">Mô phỏng hai bài Coursework của MATH1179, ưu tiên bài cuối kỳ</p>';
+    h += '<p class="intro">Theo module handbook, môn có hai bài đánh giá, cả hai làm online trên Moodle: <b>Coursework 1</b> (40%) và <b>Coursework 2</b> (60%); qua môn khi tổng điểm từ 40 trở lên. Theo mô tả trên Moodle, <b>Coursework 2 có 25 câu, làm trong 1 giờ, chỉ được làm 1 lần</b>; được dùng Moodle, ghi chú và máy tính. Đề cuối kỳ thử ở đây gồm 25 câu phủ cả 12 chương và được làm khó hơn bộ đề Coursework 1 khoảng 20%, vì đề thật Coursework 1 khó hơn đề ôn tập cũ cỡ đó: khoảng 70% số câu là câu nhiều bước, trắc nghiệm có 5 phương án, phần lớn câu tính toán phải tự gõ đáp án, và trung bình chỉ có 2,4 phút cho mỗi câu. Bộ đề Coursework 1 (đã thi) vẫn để lại bên dưới để ôn phần 1. Dạng câu giống quiz trên Moodle: chọn một đáp án, chọn tất cả đáp án đúng, điền số và ghép cặp.</p></header>';
     Object.keys(EXAM.PLAN).forEach(function(k){
       var P = EXAM.PLAN[k], chs = Object.keys(P.chs).map(Number);
-      h += '<section class="xsec"><h3>' + P.name + ' <span class="xw">' + P.weight + '%</span></h3><p class="muted">' + (k === 'cw1' ? 'Phạm vi chính thức: ' : 'Phạm vi dự đoán: ') + chs.map(function(c){ return CH[c - 1].title; }).join(', ') + ' · 15 câu · ' + P.minutes + ' phút</p><div class="xlist">';
-      for (var i = 1; i <= EXAM.COUNT; i++){
+      h += '<section class="xsec"><h3>' + P.name + ' <span class="xw">' + P.weight + '%</span></h3><p class="muted">' + (k === 'cw1' ? 'Đã thi, dùng để ôn lại. Phạm vi: ' : 'Toàn bộ 12 chương: ') + chs.map(function(c){ return CH[c - 1].title; }).join(', ') + ' · ' + chs.reduce(function(s, c){ return s + P.chs[c]; }, 0) + ' câu · ' + P.minutes + ' phút</p><div class="xlist">';
+      for (var i = 1; i <= P.count; i++){
         var id = k + '-' + i, r = db[id] && rec(id), st = 'Chưa làm', cls = '';
         if (r && r.cur){ var l = r.cur.start + P.minutes * 60000 - Date.now(); st = l > 0 ? 'Đang làm · còn ' + hms(l) : 'Hết giờ, mở để nộp'; cls = ' run'; }
         else if (r && r.att.length){ var b = best(r); st = 'Cao nhất ' + f2(b) + ' / 100'; cls = b >= 40 ? ' pass' : ' low'; }
-        h += '<a class="xrow" href="#' + id + '"><span class="xico">' + ICON + '</span><span class="xname">' + P.name + ' · Đề ' + i + '</span><span class="xstat' + cls + '">' + st + '</span></a>';
+        h += '<a class="xrow" href="#' + id + '"><span class="xico">' + ICON + '</span><span class="xname">' + P.short + ' · Đề ' + i + '</span><span class="xstat' + cls + '">' + st + '</span></a>';
       }
       h += '</div></section>';
     });
@@ -47,7 +47,7 @@ var EXAMUI = (function(){
   function head(ex, sub){ return '<header class="chhead"><p class="eyebrow"><a href="#exams">Bài kiểm tra</a> › ' + ex.title + (sub ? ' › ' + sub : '') + '</p><h2>' + ex.title + (sub ? ': ' + sub : '') + '</h2></header>'; }
   function startHTML(ex, r){
     var cw1 = ex.kind === 'cw1';
-    var h = head(ex) + '<div class="xinfo"><p>Bài thử mô phỏng ' + ex.plan.name + ' (' + ex.plan.weight + '% điểm học phần). Phạm vi' + (cw1 ? '' : ' dự đoán') + ': ' + chList(ex) + '.</p><p>Gồm ' + ex.qs.length + ' câu, mỗi câu 1 điểm; câu ghép cặp được tính điểm từng phần. Điểm quy về thang 100, đạt từ 40.</p>' + (cw1 ? '<p>Như đề thật, bạn được dùng workbook, ghi chú và máy tính cầm tay.</p>' : '') + '<p><b>Giới hạn thời gian:</b> ' + (ex.minutes / 60) + ' giờ</p><p><b>Cách tính điểm:</b> Điểm cao nhất</p></div>';
+    var h = head(ex) + '<div class="xinfo"><p>Bài thử mô phỏng ' + ex.plan.name + ' (' + ex.plan.weight + '% điểm học phần). Phạm vi: ' + chList(ex) + '.</p><p>Gồm ' + ex.qs.length + ' câu, mỗi câu 1 điểm; câu ghép cặp được tính điểm từng phần. Điểm quy về thang 100, đạt từ 40.</p>' + (cw1 ? '<p>Như đề thật, bạn được dùng workbook, ghi chú và máy tính cầm tay.</p>' : '<p>Như đề thật: 1 giờ cho 25 câu, được dùng Moodle, ghi chú và máy tính. Đề thật chỉ cho làm 1 lần, nên hãy coi lần làm đầu tiên của mỗi đề là lần tính điểm và chỉ bấm bắt đầu khi đã có đủ 1 giờ liền.</p><p>Nhịp gợi ý: khoảng 2 phút 20 giây một câu. Câu nào quá 4 phút thì đánh dấu (Flag) rồi làm câu khác, cuối giờ mới quay lại.</p>') + '<p><b>Giới hạn thời gian:</b> ' + (ex.minutes / 60) + ' giờ</p><p><b>Cách tính điểm:</b> Điểm cao nhất</p></div>';
     if (r.att.length){
       h += '<h3 class="xh3">Tóm tắt các lần làm trước</h3><div class="scroll"><table class="xtable"><thead><tr><th>Lần</th><th>Trạng thái</th><th>Điểm / ' + f2(maxMarks(ex)) + '</th><th>Điểm / 100.00</th><th>Xem lại</th></tr></thead><tbody>';
       r.att.forEach(function(a, i){ h += '<tr><td>' + (i + 1) + '</td><td>Đã hoàn thành<br><span class="muted">Nộp lúc ' + when(a.end) + (a.auto ? ' (tự nộp khi hết giờ)' : '') + '</span></td><td class="num">' + f2(a.marks) + '</td><td class="num">' + f2(a.grade) + '</td><td><button type="button" class="linkbtn" data-x="review" data-i="' + i + '">Xem lại</button></td></tr>'; });
@@ -64,14 +64,14 @@ var EXAMUI = (function(){
       var opts = p.t === 'tf' ? [['T', 'True'], ['F', 'False']] : p.opts.map(function(o, j){ return [String(j), o]; });
       return '<fieldset class="xchoice"><legend>Chọn một:</legend>' + opts.map(function(o, j){
         var on = v === o[0], mark = lock ? (o[0] === String(p.a) ? ' right' : on ? ' wrong' : '') : '';
-        return '<label class="xradio' + (on ? ' on' : '') + mark + '"><input type="radio" name="xr-' + i + '" value="' + o[0] + '" data-qi="' + i + '"' + (on ? ' checked' : '') + dis + '><span class="xl">' + 'abcd'[j] + '.</span><span>' + (p.t === 'tf' ? o[1] : opt(p, o[1])) + '</span></label>';
+        return '<label class="xradio' + (on ? ' on' : '') + mark + '"><input type="radio" name="xr-' + i + '" value="' + o[0] + '" data-qi="' + i + '"' + (on ? ' checked' : '') + dis + '><span class="xl">' + 'abcdefgh'[j] + '.</span><span>' + (p.t === 'tf' ? o[1] : opt(p, o[1])) + '</span></label>';
       }).join('') + '</fieldset>';
     }
     if (p.t === 'multi'){
       var sel = String(v || '').split(',');
       return '<fieldset class="xchoice"><legend>Chọn một hoặc nhiều:</legend>' + p.opts.map(function(o, j){
         var on = sel.indexOf(String(j)) >= 0, right = p.a.indexOf(j) >= 0, mark = lock ? (right ? ' right' : on ? ' wrong' : '') : '';
-        return '<label class="xradio' + (on ? ' on' : '') + mark + '"><input type="checkbox" value="' + j + '" data-qi="' + i + '"' + (on ? ' checked' : '') + dis + '><span class="xl">' + 'abcd'[j] + '.</span><span>' + opt(p, o) + '</span></label>';
+        return '<label class="xradio' + (on ? ' on' : '') + mark + '"><input type="checkbox" value="' + j + '" data-qi="' + i + '"' + (on ? ' checked' : '') + dis + '><span class="xl">' + 'abcdefgh'[j] + '.</span><span>' + opt(p, o) + '</span></label>';
       }).join('') + '</fieldset>';
     }
     if (p.t === 'match'){
@@ -214,5 +214,5 @@ var EXAMUI = (function(){
   document.addEventListener('input', onAnswer);
   document.addEventListener('change', onAnswer);
   window.addEventListener('resize', setTop);
-  return {render:render, leave:function(){ stop(); curId = null; view = null; }, isRoute:function(h){ return /^exams$|^cw[12]-\d+$/.test(h); }};
+  return {render:render, leave:function(){ stop(); curId = null; view = null; }, isRoute:function(h){ return /^exams$|^(cw1|final)-\d+$/.test(h); }};
 })();

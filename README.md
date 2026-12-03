@@ -31,20 +31,37 @@ Thanh **Ký hiệu** ở cuối trang chèn nhanh ∪ ∩ ∅ ∈ ¬ ∧ → π 
 
 Muốn dùng không cần mạng, tải file `index.html` về và mở bằng trình duyệt là chạy (chỉ phông chữ cần mạng, thiếu mạng sẽ dùng phông hệ thống).
 
-## Bài kiểm tra thử (30 đề)
+## Bài kiểm tra thử (35 đề)
 
-Theo module handbook 2026-27, MATH1179 có hai bài đánh giá, cả hai làm online trên Moodle và chấm điểm tự động; qua môn khi tổng điểm từ 40 trở lên. Mục **Bài kiểm tra** trên trang mô phỏng hai bài này:
+MATH1179 có hai bài đánh giá, cả hai làm online trên Moodle và chấm tự động; qua môn khi tổng điểm từ 40 trở lên. Mục **Bài kiểm tra** trên trang mô phỏng hai bài này, ưu tiên bài cuối kỳ:
 
 | Bài | Trọng số | Đề thử | Phạm vi | Thời gian |
 |---|---|---|---|---|
-| Coursework 1 | 40% | 15 đề × 15 câu | Sets, Numbers, Algebra, Logic, Functions (theo mô tả chính thức trên Moodle) | 2 giờ |
-| Coursework 2 | 60% | 15 đề × 15 câu | Trigonometry, Pattern Matching, Vectors and Matrices, Graph Theory, Algorithms, Data and Statistics, Probability (**dự đoán**, trường chưa công bố mô tả) | 2 giờ |
+| Coursework 2 (cuối kỳ) | 60% | 20 đề × 25 câu | Toàn bộ 12 chương | 1 giờ |
+| Coursework 1 (đã thi) | 40% | 15 đề × 15 câu | Sets, Numbers, Algebra, Logic, Functions | 2 giờ |
 
-Dạng câu bám theo mini quiz của module trên Moodle: chọn một đáp án, chọn tất cả đáp án đúng, điền một số, và ghép cặp (câu ghép cặp được tính điểm từng phần). Mỗi đề có 4 câu ghép cặp và 3 câu chọn nhiều; phần còn lại là chọn một hoặc điền số. Phương án nhiễu được dựng từ lỗi sai thường gặp, ví dụ quên trừ phần giao khi đếm hợp, nhầm tổ hợp với chỉnh hợp, hay nhầm nghiệm thứ hai của phương trình lượng giác.
+Thông số Coursework 2 lấy theo mô tả trên Moodle: 25 câu trong 1 giờ, chỉ được làm một lần, được dùng Moodle, ghi chú và máy tính. Người đã thi Coursework 1 thật nhận xét đề thật khó hơn bộ đề ôn tập cũ khoảng 20%, nên đề cuối kỳ thử được làm khó hơn tương ứng. Khoảng 70% số câu lấy từ bộ sinh câu nhiều bước. Trắc nghiệm có 5 phương án thay vì 4, phần lớn câu tính toán phải tự gõ đáp án, và trung bình mỗi câu chỉ có khoảng 2,4 phút.
 
-Trang làm bài theo bố cục quiz quen thuộc: mỗi trang một câu, khung thông tin và nút đánh dấu câu, bảng điều hướng với đồng hồ đếm ngược, trang tóm tắt trước khi nộp, và trang xem lại có điểm quy về thang 100, kết quả theo chương, đáp án đúng cùng lời giải. Hết giờ bài tự nộp; các lần làm được lưu trong trình duyệt để so điểm cao nhất.
+Các dạng khó bám theo ví dụ trong notes của module (Part 1 và Part 2):
 
-Mỗi đề được sinh từ một seed cố định nên ai mở cũng thấy cùng bộ câu hỏi. Đáp án được tính bằng code. `tests/exams.test.js` kiểm tra đủ 450 câu: đáp án chuẩn phải được chấm đúng, đáp án sai phải bị chấm sai, không có phương án trùng, và mỗi đề đúng phân bổ chương cùng số câu từng dạng.
+* Sets: Venn ba tập với câu hỏi "đúng một" hoặc "đúng hai", và rút gọn bằng luật tập hợp.
+* Numbers: số bù hai 8 bit, phép tính trộn nhiều cơ số, nghịch đảo modulo.
+* Algebra: công thức nghiệm với nghiệm vô tỉ, đổi chủ ngữ công thức có căn và lũy thừa.
+* Logic: phân loại tautology, suy luận ba tiền đề bằng lời, rút gọn mạch logic, lượng từ hai biến.
+* Functions: hàm ngược của hàm phân thức, hợp của quan hệ, phương trình mũ.
+* Trigonometry: phương trình lượng giác bậc hai, định lý sin và cos, viên phân lớn.
+* Pattern Matching and Unification: unification lồng nhau.
+* Vectors and Matrices: tổ hợp phép biến hình, phép quay góc bất kỳ, ma trận suy biến.
+* Graph Theory: phân biệt walk, trail và path, từng bước Kruskal, đếm walk bằng A³.
+* Algorithms: đếm phép tính T(n), bài người bán hàng (n!), bậc độ lớn, máy Turing, từng bước tìm kiếm nhị phân.
+* Data and Statistics: độ lệch chuẩn của dữ liệu nhóm và từ Σx, Σx², các loại dữ liệu.
+* Probability: xác suất có điều kiện từ bảng, rút không hoàn lại, ít nhất một lần, Bayes.
+
+Hai tập notes 2021-22 còn có Sequences and Series, Complex Numbers và Calculus. Workbook 2025-26 không có ba chương này nên đề thử không đưa vào.
+
+Trang làm bài theo bố cục quiz quen thuộc. Mỗi trang một câu, có khung thông tin và nút đánh dấu câu, bảng điều hướng kèm đồng hồ đếm ngược. Trước khi nộp có trang tóm tắt; sau khi nộp có trang xem lại gồm điểm quy về thang 100, kết quả theo chương, đáp án đúng và lời giải. Hết giờ bài tự nộp.
+
+Mỗi đề được sinh từ một seed cố định nên ai mở cũng thấy cùng bộ câu hỏi. `tests/exams.test.js` kiểm tra đủ 725 câu của 35 đề: đáp án chuẩn phải được chấm đúng, đáp án sai phải bị chấm sai, không có phương án trùng, và mỗi đề phải đúng phân bổ chương cùng số câu từng dạng.
 
 ## Lưu ý quan trọng
 
@@ -64,7 +81,7 @@ Trang là một file HTML tự chứa, không cần thư viện ngoài. Mã ngu�
 | `src/data0.js` | Hàm dựng các loại câu hỏi |
 | `src/data1.js` ... `data3.js` | Nội dung 12 chương: đề, gợi ý, đáp án, lời giải |
 | `src/formulae.js` | Trang công thức và trang giới thiệu |
-| `src/exam.js` | Bộ sinh 30 đề Coursework thử (seed cố định), đáp án và phương án nhiễu |
+| `src/exam.js` | Bộ sinh 35 đề thi thử (seed cố định), gồm bộ câu khó cho đề cuối kỳ, đáp án và phương án nhiễu |
 | `src/exam-ui.js` | Trang làm bài: đồng hồ, điều hướng, nộp bài, xem lại |
 | `src/ui.js` | Hiển thị, chấm điểm, lưu tiến độ |
 
